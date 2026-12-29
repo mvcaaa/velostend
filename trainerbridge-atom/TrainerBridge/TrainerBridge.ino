@@ -96,6 +96,13 @@ static SettingsStore settings;
 static LongPress bootButton(BOOT_BUTTON_HOLD_MS);
 static unsigned long atomConfirmUntilMs = 0; // ATOM Lite: magenta after a long press
 
+// Sleep mode (see SLEEP_AFTER_IDLE_MS). Asleep and connected to the bike = checking the pedals.
+static volatile bool asleep = false;
+static volatile bool pedalSeen = false;    // set by the telemetry callback, consumed by loop()
+static unsigned long lastActivityAt = 0;
+static unsigned long sleepProbeSince = 0;
+static LongPress wakePress(SLEEP_WAKE_PRESS_MS);
+
 // Fixed at boot from settings (changing them needs a reboot: they shape the GATT services).
 static bool cfgVirtualSpeed = ENABLE_VIRTUAL_SPEED;
 static bool cfgSpeedSensor = ENABLE_CSC_SERVICE;
@@ -746,6 +753,7 @@ static void realIndoorBikeDataCallback(
       )) return;
 
   packetsFromTrainer++;
+  if (rawPower > 0 || (hasCadence && cadence05Rpm > 0)) pedalSeen = true;
 
   const unsigned long now = millis();
   lastTrainerPacketAt = now;
@@ -1251,7 +1259,7 @@ class RealClientCallbacks : public NimBLEClientCallbacks
 
     // Reconnect quickly: riders are mid-workout.
     doScan = true;
-    lastScanAt = millis() + RECONNECT_SCAN_DELAY_MS;
+    lastScanAt = millis() + (asleep ? SLEEP_PROBE_GAP_MS : RECONNECT_SCAN_DELAY_MS);
   }
 
   void onMTUChange(NimBLEClient *client, uint16_t MTU) override
@@ -1543,7 +1551,7 @@ class RealScanCallbacks : public NimBLEScanCallbacks
     if (!realConnected && !doConnectReal)
     {
       doScan = true;
-      lastScanAt = millis() + 3000;
+      lastScanAt = millis() + (asleep ? SLEEP_SCAN_GAP_MS : 3000);
     }
   }
 };
@@ -2007,8 +2015,69 @@ static void rememberTrainer(const char *mac)
   EVT("[TRAINER] Remembered %s (hold BOOT %lus or send 'forget' to change)", mac, BOOT_BUTTON_HOLD_MS / 1000);
 }
 
+// ---- Sleep mode (ATOM Lite build) ----
+
+static void dropProxyClients()
+{
+  for (uint16_t handle : proxyServer->getPeerDevices())
+  {
+    proxyServer->disconnect(handle);
+  }
+}
+
+static void noteActivity(const char *why)
+{
+  lastActivityAt = millis();
+  if (!asleep) return;
+
+  asleep = false;
+  lastScanAt = millis(); // Search again at once.
+  EVT("[SLEEP] Awake: %s", why);
+}
+
+static void enterSleep()
+{
+  EVT("[SLEEP] No pedalling for %lu min: going to sleep", SLEEP_AFTER_IDLE_MS / 60000);
+  asleep = true;
+  hasLastControl = false; // Do not load the next ride with this one's target.
+  stopProxyAdvertising();
+  dropProxyClients();
+  forceTrainerReconnect("Sleep");
+}
+
+static void updateSleep(bool buttonDown)
+{
+  if (pedalSeen)
+  {
+    pedalSeen = false;
+    noteActivity("pedalling");
+  }
+
+  if (wakePress.update(buttonDown, millis())) noteActivity("button");
+
+  if (!asleep)
+  {
+    if (millis() - lastActivityAt >= SLEEP_AFTER_IDLE_MS) enterSleep();
+    return;
+  }
+
+  if (realConnected && !silenceDisconnectRequested && millis() - sleepProbeSince >= SLEEP_PROBE_MS)
+  {
+    forceTrainerReconnect("Asleep, pedals not turning");
+  }
+
+  // A client that slipped in just as the bridge fell asleep.
+  static unsigned long lastDropAt = 0;
+  if (proxyServer->getConnectedCount() > 0 && millis() - lastDropAt >= 1000)
+  {
+    lastDropAt = millis();
+    dropProxyClients();
+  }
+}
+
 static void forgetTrainer(const char *why)
 {
+  noteActivity("trainer forgotten");
   settings.forgetTrainer();
   syncTargetFromSettings();
   statusLed.confirm(1500);
@@ -2028,6 +2097,9 @@ static void printStatus()
 
   Serial.print("realConnected: ");
   Serial.println(realConnected ? "true" : "false");
+
+  Serial.print("asleep: ");
+  Serial.println(asleep ? "true" : "false");
 
   Serial.print("proxyReady: ");
   Serial.println(proxyReady ? "true" : "false");
@@ -2338,7 +2410,7 @@ void setup()
   );
 
   Serial.println();
-  Serial.println("TrainerBridge boot (0.2.0-atom2, ATOM Lite build)");
+  Serial.println("TrainerBridge boot (0.2.0-atom3, ATOM Lite build)");
 
   Serial.print("Status LED self-check: ");
   Serial.println(StatusLed::selfCheck() ? "OK" : "FAILED");
@@ -2373,6 +2445,7 @@ void setup()
 
   setupProxyServer();
   setupScanner();
+  lastActivityAt = millis();
 
   Serial.println("Setup completato");
 }
@@ -2380,14 +2453,18 @@ void setup()
 void loop()
 {
   statusLed.update(realConnected, scanning || doScan || doConnectReal);
-  AtomLed::show(ATOM_RGB_LED_PIN, AtomLed::pick(
-    (long)(atomConfirmUntilMs - millis()) > 0, realConnected, doConnectReal,
-    proxyServer ? proxyServer->getConnectedCount() : 0, millis()));
+  const bool confirming = (long)(atomConfirmUntilMs - millis()) > 0;
+  AtomLed::show(ATOM_RGB_LED_PIN, asleep
+    ? AtomLed::pickAsleep(confirming, doConnectReal, millis())
+    : AtomLed::pick(confirming, realConnected, doConnectReal,
+                    proxyServer ? proxyServer->getConnectedCount() : 0, millis()));
 
   handleSerialNonBlocking();
 
-  if (ENABLE_BOOT_BUTTON && BOOT_BUTTON_PIN >= 0 &&
-      bootButton.update(digitalRead(BOOT_BUTTON_PIN) == LOW, millis()))
+  const bool buttonDown = ENABLE_BOOT_BUTTON && BOOT_BUTTON_PIN >= 0 && digitalRead(BOOT_BUTTON_PIN) == LOW;
+  updateSleep(buttonDown);
+
+  if (bootButton.update(buttonDown, millis()))
   {
     forgetTrainer("BOOT button held");
   }
@@ -2403,6 +2480,7 @@ void loop()
     if (connectToRealTrainer())
     {
       Serial.println("Trainer reale connesso. Proxy visibile a Garmin/Zwift/MyWhoosh.");
+      sleepProbeSince = millis();
       if (learnOnConnect)
       {
         learnOnConnect = false;
@@ -2419,12 +2497,12 @@ void loop()
       stopProxyAdvertising();
 
       doScan = true;
-      lastScanAt = millis() + 3000;
+      lastScanAt = millis() + (asleep ? SLEEP_PROBE_GAP_MS : 3000);
     }
   }
 
   // Periodic trainer scan
-  if (!realConnected && doScan && !scanning && millis() >= lastScanAt)
+  if (!realConnected && doScan && !scanning && (long)(millis() - lastScanAt) >= 0)
   {
     Serial.println("Avvio scan trainer reale...");
 
@@ -2439,7 +2517,7 @@ void loop()
     scanning = true;
     doScan = false;
 
-    if (!scan->start(8000, false, true))
+    if (!scan->start(asleep ? SLEEP_SCAN_MS : 8000, false, true))
     {
       Serial.println("Avvio scan fallito. Riprovo tra 3 secondi.");
       scanning = false;
@@ -2449,7 +2527,7 @@ void loop()
   }
 
   // Keep proxy advertising active whenever fewer than 2 clients are connected
-  if (realConnected && proxyReady && proxyServer != nullptr)
+  if (!asleep && realConnected && proxyReady && proxyServer != nullptr)
   {
     if (proxyServer->getConnectedCount() < 2)
     {

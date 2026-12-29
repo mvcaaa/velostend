@@ -740,6 +740,70 @@ static void atomLedShowsEveryState() {
   proxyServer->connectedCount=before; loop();
 }
 
+// ATOM build: ten minutes without pedalling put the bridge to sleep; only pedalling or the button wakes it.
+static void sleepsWithoutPedallingAndWakes() {
+  using namespace AtomLed;
+  uint8_t idle[]={0x44,0, 0,0, 0,0, 0,0};
+  uint8_t turning[]={0x44,0, 0,0, 120,0, 80,0};
+  auto packet=[](uint8_t* d) { realIndoorBikeDataCallback(nullptr,d,8,true); };
+  // Data from a bike that stands still must not count as pedalling.
+  auto idleFor=[&](unsigned long ms) { for(const auto end=testNow+ms; testNow<end; testNow+=1000) { packet(idle); loop(); } };
+  const int before=proxyServer->connectedCount;
+  proxyServer->connectedCount=2;
+  packet(turning); loop();
+  idleFor(SLEEP_AFTER_IDLE_MS-5000);
+  CHECK(!asleep && realConnected && proxyServer->connectedCount==2);
+  packet(turning); loop();            // A pause shorter than ten minutes restarts the count.
+  idleFor(SLEEP_AFTER_IDLE_MS-5000); CHECK(!asleep);
+  const auto restarts=restartCalls;
+  idleFor(6000);
+  CHECK(asleep && !realConnected && proxyServer->connectedCount==0 && !NimBLEDevice::advertising.active);
+  CHECK(!hasLastControl);
+
+  // Rare short flash, otherwise dark.
+  CHECK(pickAsleep(false,false,0)==BLUE_DIM && pickAsleep(false,false,SLEEP_FLASH_MS)==OFF);
+  CHECK(pickAsleep(false,false,SLEEP_PERIOD_MS)==BLUE_DIM && pickAsleep(false,true,0)==OFF);
+
+  // Nobody around: a short scan, then a long pause.
+  auto sleepScan=[&] {
+    testNow=lastScanAt-1; const auto starts=scanner()->starts;
+    loop(); CHECK(scanner()->starts==starts);
+    loop(); CHECK(scanner()->starts==starts+1 && scanner()->duration==SLEEP_SCAN_MS && scanning);
+  };
+  sleepScan(); completeScan();
+  CHECK(asleep && lastScanAt==testNow+SLEEP_SCAN_GAP_MS);
+
+  // The bike advertises but stands still: checked in the dark, invisible to the watch, left again.
+  sleepScan(); advertise(trainer); loop(); CHECK(realConnected);
+  idleFor(SLEEP_PROBE_MS-1000);
+  CHECK(asleep && realConnected && !NimBLEDevice::advertising.active);
+  idleFor(2000);
+  CHECK(asleep && !realConnected && restartCalls==restarts && doScan);
+  CHECK(long(lastScanAt-testNow)>long(SLEEP_PROBE_GAP_MS)-3000);
+
+  // Pedalling wakes it, and the watch can find it again.
+  sleepScan(); advertise(trainer); loop(); CHECK(realConnected && asleep);
+  packet(turning); testNow+=500; loop();
+  CHECK(!asleep && realConnected && NimBLEDevice::advertising.active);
+  loop(); CHECK(rgbIs(YELLOW));
+  settleControlOnConnect();
+
+  // The button wakes it too; a glitch does not.
+  idleFor(SLEEP_AFTER_IDLE_MS+1000); CHECK(asleep);
+  bootButtonLevel=LOW; loop(); bootButtonLevel=HIGH; loop(); CHECK(asleep);
+  bootButtonLevel=LOW; loop(); testNow+=SLEEP_WAKE_PRESS_MS; loop(); bootButtonLevel=HIGH;
+  CHECK(!asleep && scanning && scanner()->duration==8000);
+
+  // Same with no bike at all: the search does not go on for ever.
+  completeScan(); testNow+=SLEEP_AFTER_IDLE_MS; loop(); CHECK(asleep);
+  bootButtonLevel=LOW; loop(); testNow+=SLEEP_WAKE_PRESS_MS; loop(); bootButtonLevel=HIGH; loop();
+  CHECK(!asleep && scanning);
+  advertise(trainer); loop(); CHECK(realConnected);
+  settleControlOnConnect();
+  subscribeBothClients(); clearDeliveries();
+  proxyServer->connectedCount=before; loop();
+}
+
 // ATOM build: Set Cumulative Value moves the wheel counter in both services, answers only the sender.
 static void wheelControlPointSetsCounter() {
   subscribeBothClients();
@@ -924,6 +988,7 @@ int main() {
     T(rememberedTrainerIgnoresCloserOnes),
     T(atomLedShowsEveryState),
     T(wheelControlPointSetsCounter),
+    T(sleepsWithoutPedallingAndWakes),
     T(bootButtonForgetsTrainerAndPicksAgain),
     T(serialSetSavesValidatesAndApplies),
     T(settingsSurviveRebootAndResetErasesThem),

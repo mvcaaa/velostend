@@ -13,12 +13,13 @@ button{font:600 18px system-ui,sans-serif;padding:14px 22px;border:0;border-radi
 li{margin:6px 0}table{border-collapse:collapse;width:100%}td{padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}
 i{display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid var(--line);vertical-align:-3px;margin-right:8px}
 .b{animation:k 1s steps(2,jump-none) infinite}@keyframes k{to{opacity:.15}}
-@media (prefers-reduced-motion:reduce){.b{animation:none}}
+.s{animation:s 6s steps(1) infinite}@keyframes s{0%{opacity:1}3%,to{opacity:.15}}
+@media (prefers-reduced-motion:reduce){.b,.s{animation:none}}
 </style>
 </head>
 <body>
 <h1>TrainerBridge для M5Stack ATOM Lite</h1>
-<p>Версия 0.2.0-atom2. Цвет лампочки показывает, что делает плата.</p>
+<p>Версия <b id="v">0.2.0-atom3</b>. Цвет лампочки показывает, что делает плата.</p>
 <ol>
 <li>Открой страницу на компьютере в Chrome или Edge.</li>
 <li>Подключи ATOM Lite кабелем USB с передачей данных.</li>
@@ -30,6 +31,12 @@ i{display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid
 <span slot="unsupported">Этот браузер не умеет прошивать платы. Нужен Chrome или Edge на компьютере.</span>
 <span slot="not-allowed">Нужна страница по https.</span>
 </esp-web-install-button>
+<script>
+// Каждый раз берём свежий манифест, иначе браузер может поставить прошлую версию из кэша.
+const fresh = 'firmware/manifest.json?t=' + Date.now();
+document.querySelector('esp-web-install-button').setAttribute('manifest', fresh);
+fetch(fresh, {cache: 'no-store'}).then(r => r.json()).then(m => { document.getElementById('v').textContent = m.version; }).catch(() => {});
+</script>
 <h2>Цвета лампочки</h2>
 <table>
 <tr><td><i></i>Не горит совсем</td><td>Нет питания</td></tr>
@@ -38,12 +45,15 @@ i{display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid
 <tr><td><i style="background:#22f"></i>Синий, ровный</td><td>Подключается к велосипеду</td></tr>
 <tr><td><i style="background:#fb0"></i>Жёлтый</td><td>Велосипед подключён, жду часы или Zwift</td></tr>
 <tr><td><i style="background:#0b0"></i>Зелёный</td><td>Подключены и велосипед, и часы (или Zwift)</td></tr>
+<tr><td><i class="s" style="background:#22f"></i>Не горит, раз в 6 секунд коротко вспыхивает синим</td><td>Спит</td></tr>
 <tr><td><i style="background:#d0d"></i>Фиолетовый</td><td>Кнопка сработала: плата забыла велосипед и ищет заново</td></tr>
 </table>
+<h2>Сон</h2>
+<p>Если 10 минут не крутить педали, плата отпускает велосипед и часы и засыпает. Начни крутить, и примерно через полминуты она проснётся сама. Быстрее: коротко нажми кнопку.</p>
 <h2>После обновления</h2>
 <p>Удали датчик платы на часах и добавь его заново как датчик мощности, иначе часы могут не заметить скорость. Размер колеса: 2096 мм.</p>
 <h2>Кнопка</h2>
-<p>Держи 3 секунды, чтобы плата забыла велосипед и выбрала ближайший заново. В обычной жизни не нужна.</p>
+<p>Держи 3 секунды, чтобы плата забыла велосипед и выбрала ближайший заново. Короткое нажатие будит плату.</p>
 <h2>Настройки</h2>
 <p>Вес, имя и поправка ватт меняются на <a href="https://antomanc.github.io/TrainerBridge/#settings">странице TrainerBridge</a>, плата должна быть подключена по USB. Кнопку Install там не нажимай: она вернёт прошивку без лампочки.</p>
 <p><small>Основано на <a href="https://github.com/antomanc/TrainerBridge">TrainerBridge</a> © 2026 Antonio Mancini, лицензия <a href="LICENSE">GPL-3.0</a>. <a href="https://github.com/mvcaaa/velostend/tree/main/trainerbridge-atom">Исходный код этой версии</a>.</small></p>

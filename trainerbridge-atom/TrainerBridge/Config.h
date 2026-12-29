@@ -127,6 +127,24 @@ static constexpr unsigned long TRAINER_RECONNECT_STUCK_MS = 10000;
 // Delay before scanning again after the trainer disconnects.
 static constexpr unsigned long RECONNECT_SCAN_DELAY_MS = 500;
 
+// =====================================================
+// SLEEP (ATOM Lite build)
+// =====================================================
+
+// Nobody pedalled for this long: drop the bike and the watch/apps, stop advertising and only
+// look for the bike now and then. Any pedalling or a short press of the button wakes the bridge.
+static constexpr unsigned long SLEEP_AFTER_IDLE_MS = 10UL * 60UL * 1000UL;
+// While asleep: a short scan, then a long pause.
+static constexpr uint32_t SLEEP_SCAN_MS = 2000;
+static constexpr unsigned long SLEEP_SCAN_GAP_MS = 8000;
+// The bike may keep advertising with nobody on it, so once found it is only checked: connect,
+// watch its data this long, and leave again if the pedals do not turn. Must stay below
+// TRAINER_SILENCE_RECONNECT_MS.
+static constexpr unsigned long SLEEP_PROBE_MS = 4000;
+static constexpr unsigned long SLEEP_PROBE_GAP_MS = 20000;
+// Button press that wakes the bridge (longer than any glitch on the pin).
+static constexpr unsigned long SLEEP_WAKE_PRESS_MS = 50;
+
 // Sensor Location exposed via Cycling Power Service (0x2A5D)
 // 0x00 = Other, 0x0B = Rear Wheel (avoids pedal calibration prompts on Garmin)
 static constexpr uint8_t CPS_SENSOR_LOCATION = 0x00;
