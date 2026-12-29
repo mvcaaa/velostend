@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrainerBridge для ATOM Lite</title>
+<script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module"></script>
+<style>
+:root{color-scheme:light dark;--line:#8886}
+body{font:17px/1.5 system-ui,sans-serif;max-width:640px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:26px;line-height:1.2;margin:0 0 8px}h2{font-size:20px;margin:32px 0 8px}
+button{font:600 18px system-ui,sans-serif;padding:14px 22px;border:0;border-radius:10px;background:#1557c0;color:#fff;cursor:pointer}
+li{margin:6px 0}table{border-collapse:collapse;width:100%}td{padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}
+i{display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid var(--line);vertical-align:-3px;margin-right:8px}
+.b{animation:k 1s steps(2,jump-none) infinite}@keyframes k{to{opacity:.15}}
+@media (prefers-reduced-motion:reduce){.b{animation:none}}
+</style>
+</head>
+<body>
+<h1>TrainerBridge для M5Stack ATOM Lite</h1>
+<p>Версия 0.2.0-atom1. Цвет лампочки показывает, что делает плата.</p>
+<ol>
+<li>Открой страницу на компьютере в Chrome или Edge.</li>
+<li>Подключи ATOM Lite кабелем USB с передачей данных.</li>
+<li>Нажми кнопку и выбери порт платы.</li>
+<li>Если спросит «Erase device», галочку не ставь: настройки сохранятся.</li>
+</ol>
+<esp-web-install-button manifest="firmware/manifest.json">
+<button slot="activate">Установить прошивку</button>
+<span slot="unsupported">Этот браузер не умеет прошивать платы. Нужен Chrome или Edge на компьютере.</span>
+<span slot="not-allowed">Нужна страница по https.</span>
+</esp-web-install-button>
+<h2>Цвета лампочки</h2>
+<table>
+<tr><td><i></i>Не горит</td><td>Нет питания</td></tr>
+<tr><td><i style="background:#fff"></i>Белый</td><td>Включается, около секунды</td></tr>
+<tr><td><i class="b" style="background:#22f"></i>Синий, меняет яркость</td><td>Ищет велосипед. Крути педали</td></tr>
+<tr><td><i style="background:#22f"></i>Синий, ровный</td><td>Подключается к велосипеду</td></tr>
+<tr><td><i style="background:#fb0"></i>Жёлтый</td><td>Велосипед подключён, жду часы или Zwift</td></tr>
+<tr><td><i style="background:#0b0"></i>Зелёный</td><td>Подключены и велосипед, и часы (или Zwift)</td></tr>
+<tr><td><i style="background:#d0d"></i>Фиолетовый</td><td>Кнопка сработала: плата забыла велосипед и ищет заново</td></tr>
+</table>
+<h2>Кнопка</h2>
+<p>Держи 3 секунды, чтобы плата забыла велосипед и выбрала ближайший заново. В обычной жизни не нужна.</p>
+<h2>Настройки</h2>
+<p>Вес, имя и поправка ватт меняются на <a href="https://antomanc.github.io/TrainerBridge/#settings">странице TrainerBridge</a>, плата должна быть подключена по USB. Кнопку Install там не нажимай: она вернёт прошивку без лампочки.</p>
+<p><small>Основано на <a href="https://github.com/antomanc/TrainerBridge">TrainerBridge</a> © 2026 Antonio Mancini, лицензия <a href="LICENSE">GPL-3.0</a>. <a href="https://github.com/mvcaaa/velostend/tree/main/trainerbridge-atom">Исходный код этой версии</a>.</small></p>
+</body>
+</html>
