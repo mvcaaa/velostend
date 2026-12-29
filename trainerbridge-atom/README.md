@@ -1,0 +1,17 @@
+# TrainerBridge для M5Stack ATOM Lite
+
+Изменённая 2026-12-29 версия [TrainerBridge](https://github.com/antomanc/TrainerBridge) v0.2.0
+(© 2026 Antonio Mancini, GPL-3.0, см. `LICENSE`).
+Установка: https://mvcaaa.github.io/velostend/trainerbridge-atom/
+
+Отличия от v0.2.0:
+- `AtomLed.h`: состояние показывает RGB-лампочка (GPIO 27), пока есть питание, она не гаснет.
+- Кнопка на GPIO 39 вместо GPIO 0.
+- Обмен по Bluetooth не менялся.
+
+Тесты: `bash tests/run.sh`.
+
+Сборка: `python3 build.py TrainerBridge out`. Папка из `TB_BUILD` (по умолчанию `/tmp/bld`) должна содержать
+распакованные `x_esp32-core-3.3.12` и `x_esp32-libs-3.3.12` (релиз arduino-esp32 3.3.12),
+`gcc/xtensa-esp-elf` (crosstool-NG esp-14.2.0_20260121) и `nimble` (NimBLE-Arduino 2.5.1); нужен `pip install esptool`.
+Можно собрать и в Arduino IDE: плата ESP32 Dev Module, ядро 3.3.12, NimBLE-Arduino 2.5.1.
