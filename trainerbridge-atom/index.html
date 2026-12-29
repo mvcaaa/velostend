@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TrainerBridge для ATOM Lite</title>
+<title>TrainerBridge for ATOM Lite</title>
 <script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module"></script>
 <style>
 :root{color-scheme:light dark;--line:#8886}
@@ -15,47 +15,177 @@ i{display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid
 .b{animation:k 1s steps(2,jump-none) infinite}@keyframes k{to{opacity:.15}}
 .s{animation:s 6s steps(1) infinite}@keyframes s{0%{opacity:1}3%,to{opacity:.15}}
 @media (prefers-reduced-motion:reduce){.b,.s{animation:none}}
+select{font:16px system-ui,sans-serif;float:right;margin:0 0 8px 16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
 </style>
 </head>
 <body>
-<h1>TrainerBridge для M5Stack ATOM Lite</h1>
-<p>Версия <b id="v">0.2.0-atom3</b>. Цвет лампочки показывает, что делает плата.</p>
+<select id="lang" aria-label="Language"><option value="en">English</option><option value="ru" lang="ru">Русский</option><option value="fi" lang="fi">Suomi</option></select>
+<h1 data-i18n="title">TrainerBridge for M5Stack ATOM Lite</h1>
+<p><span data-i18n="ver">Version</span> <b id="v">0.2.0-atom3</b>. <span data-i18n="verNote">The LED colour shows what the board is doing.</span></p>
 <ol>
-<li>Открой страницу на компьютере в Chrome или Edge.</li>
-<li>Подключи ATOM Lite кабелем USB с передачей данных.</li>
-<li>Нажми кнопку и выбери порт платы.</li>
-<li>Если спросит «Erase device», галочку не ставь: настройки сохранятся.</li>
+<li data-i18n="s1">Open this page on a computer in Chrome or Edge.</li>
+<li data-i18n="s2">Connect the ATOM Lite with a USB cable that carries data, not a charge-only one.</li>
+<li data-i18n="s3">Press the button and choose the port of the board.</li>
+<li data-i18n="s4">If it asks about “Erase device”, leave the box unticked to keep your settings.</li>
 </ol>
 <esp-web-install-button manifest="firmware/manifest.json">
-<button slot="activate">Установить прошивку</button>
-<span slot="unsupported">Этот браузер не умеет прошивать платы. Нужен Chrome или Edge на компьютере.</span>
-<span slot="not-allowed">Нужна страница по https.</span>
+<button slot="activate" data-i18n="install">Install firmware</button>
+<span slot="unsupported" data-i18n="unsup">This browser cannot flash boards. Use Chrome or Edge on a computer.</span>
+<span slot="not-allowed" data-i18n="https">The page must be opened over https.</span>
 </esp-web-install-button>
 <script>
-// Каждый раз берём свежий манифест, иначе браузер может поставить прошлую версию из кэша.
+// Always fetch a fresh manifest, otherwise the browser may install the previous version from its cache.
 const fresh = 'firmware/manifest.json?t=' + Date.now();
 document.querySelector('esp-web-install-button').setAttribute('manifest', fresh);
 fetch(fresh, {cache: 'no-store'}).then(r => r.json()).then(m => { document.getElementById('v').textContent = m.version; }).catch(() => {});
 </script>
-<h2>Цвета лампочки</h2>
+<h2 data-i18n="hLed">LED colours</h2>
 <table>
-<tr><td><i></i>Не горит совсем</td><td>Нет питания</td></tr>
-<tr><td><i style="background:#fff"></i>Белый</td><td>Включается, около секунды</td></tr>
-<tr><td><i class="b" style="background:#22f"></i>Тускло-синий, мигает</td><td>Ищет велосипед. Крути педали</td></tr>
-<tr><td><i style="background:#22f"></i>Синий, ровный</td><td>Подключается к велосипеду</td></tr>
-<tr><td><i style="background:#fb0"></i>Жёлтый</td><td>Велосипед подключён, жду часы или Zwift</td></tr>
-<tr><td><i style="background:#0b0"></i>Зелёный</td><td>Подключены и велосипед, и часы (или Zwift)</td></tr>
-<tr><td><i class="s" style="background:#22f"></i>Не горит, раз в 6 секунд коротко вспыхивает синим</td><td>Спит</td></tr>
-<tr><td><i style="background:#d0d"></i>Фиолетовый</td><td>Кнопка сработала: плата забыла велосипед и ищет заново</td></tr>
+<tr><td><i></i><span data-i18n="l0">Completely off</span></td><td data-i18n="d0">No power</td></tr>
+<tr><td><i style="background:#fff"></i><span data-i18n="l1">White</span></td><td data-i18n="d1">Starting up, about a second</td></tr>
+<tr><td><i class="b" style="background:#22f"></i><span data-i18n="l2">Dim blue, blinking</span></td><td data-i18n="d2">Searching for the bike. Keep pedalling</td></tr>
+<tr><td><i style="background:#22f"></i><span data-i18n="l3">Blue, steady</span></td><td data-i18n="d3">Connecting to the bike</td></tr>
+<tr><td><i style="background:#fb0"></i><span data-i18n="l4">Yellow</span></td><td data-i18n="d4">Bike connected, waiting for the watch or Zwift</td></tr>
+<tr><td><i style="background:#0b0"></i><span data-i18n="l5">Green</span></td><td data-i18n="d5">Both the bike and the watch (or Zwift) are connected</td></tr>
+<tr><td><i class="s" style="background:#22f"></i><span data-i18n="l6">Off, with a short blue flash every 6 seconds</span></td><td data-i18n="d6">Asleep</td></tr>
+<tr><td><i style="background:#d0d"></i><span data-i18n="l7">Purple</span></td><td data-i18n="d7">Button press accepted: the board has forgotten the bike and is searching again</td></tr>
 </table>
-<h2>Сон</h2>
-<p>Если 10 минут не крутить педали, плата отпускает велосипед и часы и засыпает. Начни крутить, и примерно через полминуты она проснётся сама. Быстрее: коротко нажми кнопку.</p>
-<h2>После обновления</h2>
-<p>Удали датчик платы на часах и добавь его заново как датчик мощности, иначе часы могут не заметить скорость. Размер колеса: 2096 мм.</p>
-<h2>Кнопка</h2>
-<p>Держи 3 секунды, чтобы плата забыла велосипед и выбрала ближайший заново. Короткое нажатие будит плату.</p>
-<h2>Настройки</h2>
-<p>Вес, имя и поправка ватт меняются на <a href="https://antomanc.github.io/TrainerBridge/#settings">странице TrainerBridge</a>, плата должна быть подключена по USB. Кнопку Install там не нажимай: она вернёт прошивку без лампочки.</p>
-<p><small>Основано на <a href="https://github.com/antomanc/TrainerBridge">TrainerBridge</a> © 2026 Antonio Mancini, лицензия <a href="LICENSE">GPL-3.0</a>. <a href="https://github.com/mvcaaa/velostend/tree/main/trainerbridge-atom">Исходный код этой версии</a>.</small></p>
+<h2 data-i18n="hSleep">Sleep</h2>
+<p data-i18n="pSleep">After 10 minutes without pedalling, the board disconnects from the bike and the watch and goes to sleep. Start pedalling and it wakes up by itself in about half a minute. For a faster wake-up, press the button briefly.</p>
+<h2 data-i18n="hUpd">After an update</h2>
+<p data-i18n="pUpd">Remove the board’s sensor from the watch and add it again as a power sensor, otherwise the watch may not notice the speed. Wheel size: 2096 mm.</p>
+<h2 data-i18n="hBtn">Button</h2>
+<p data-i18n="pBtn">Hold for 3 seconds to make the board forget the bike and pick the nearest one again. A short press wakes the board.</p>
+<h2 data-i18n="hSet">Settings</h2>
+<p data-i18n="pSet">Weight, name and power correction are changed on the <a href="https://antomanc.github.io/TrainerBridge/#settings">TrainerBridge page</a> with the board connected over USB. Do not press Install there: it would bring back the firmware without LED support.</p>
+<p><small data-i18n="foot">Based on <a href="https://github.com/antomanc/TrainerBridge">TrainerBridge</a> © 2026 Antonio Mancini, licence <a href="LICENSE">GPL-3.0</a>. <a href="https://github.com/mvcaaa/velostend/tree/main/trainerbridge-atom">Source code of this version</a>.</small></p>
+<script>
+// English is the default. A choice is remembered; ?lang=ru or ?lang=fi in the link opens that language.
+const TEXT = {en: {
+  title: "TrainerBridge for M5Stack ATOM Lite",
+  s1: "Open this page on a computer in Chrome or Edge.",
+  s2: "Connect the ATOM Lite with a USB cable that carries data, not a charge-only one.",
+  s3: "Press the button and choose the port of the board.",
+  s4: "If it asks about “Erase device”, leave the box unticked to keep your settings.",
+  install: "Install firmware",
+  unsup: "This browser cannot flash boards. Use Chrome or Edge on a computer.",
+  https: "The page must be opened over https.",
+  hLed: "LED colours",
+  l0: "Completely off",
+  d0: "No power",
+  l1: "White",
+  d1: "Starting up, about a second",
+  l2: "Dim blue, blinking",
+  d2: "Searching for the bike. Keep pedalling",
+  l3: "Blue, steady",
+  d3: "Connecting to the bike",
+  l4: "Yellow",
+  d4: "Bike connected, waiting for the watch or Zwift",
+  l5: "Green",
+  d5: "Both the bike and the watch (or Zwift) are connected",
+  l6: "Off, with a short blue flash every 6 seconds",
+  d6: "Asleep",
+  l7: "Purple",
+  d7: "Button press accepted: the board has forgotten the bike and is searching again",
+  hSleep: "Sleep",
+  pSleep: "After 10 minutes without pedalling, the board disconnects from the bike and the watch and goes to sleep. Start pedalling and it wakes up by itself in about half a minute. For a faster wake-up, press the button briefly.",
+  hUpd: "After an update",
+  pUpd: "Remove the board’s sensor from the watch and add it again as a power sensor, otherwise the watch may not notice the speed. Wheel size: 2096 mm.",
+  hBtn: "Button",
+  pBtn: "Hold for 3 seconds to make the board forget the bike and pick the nearest one again. A short press wakes the board.",
+  hSet: "Settings",
+  pSet: "Weight, name and power correction are changed on the <a href=\"https://antomanc.github.io/TrainerBridge/#settings\">TrainerBridge page</a> with the board connected over USB. Do not press Install there: it would bring back the firmware without LED support.",
+  foot: "Based on <a href=\"https://github.com/antomanc/TrainerBridge\">TrainerBridge</a> © 2026 Antonio Mancini, licence <a href=\"LICENSE\">GPL-3.0</a>. <a href=\"https://github.com/mvcaaa/velostend/tree/main/trainerbridge-atom\">Source code of this version</a>.",
+  ver: "Version",
+  verNote: "The LED colour shows what the board is doing."},
+ru: {
+  title: "TrainerBridge для M5Stack ATOM Lite",
+  s1: "Открой страницу на компьютере в Chrome или Edge.",
+  s2: "Подключи ATOM Lite кабелем USB с передачей данных.",
+  s3: "Нажми кнопку и выбери порт платы.",
+  s4: "Если спросит «Erase device», галочку не ставь: настройки сохранятся.",
+  install: "Установить прошивку",
+  unsup: "Этот браузер не умеет прошивать платы. Нужен Chrome или Edge на компьютере.",
+  https: "Нужна страница по https.",
+  hLed: "Цвета лампочки",
+  l0: "Не горит совсем",
+  d0: "Нет питания",
+  l1: "Белый",
+  d1: "Включается, около секунды",
+  l2: "Тускло-синий, мигает",
+  d2: "Ищет велосипед. Крути педали",
+  l3: "Синий, ровный",
+  d3: "Подключается к велосипеду",
+  l4: "Жёлтый",
+  d4: "Велосипед подключён, жду часы или Zwift",
+  l5: "Зелёный",
+  d5: "Подключены и велосипед, и часы (или Zwift)",
+  l6: "Не горит, раз в 6 секунд коротко вспыхивает синим",
+  d6: "Спит",
+  l7: "Фиолетовый",
+  d7: "Кнопка сработала: плата забыла велосипед и ищет заново",
+  hSleep: "Сон",
+  pSleep: "Если 10 минут не крутить педали, плата отпускает велосипед и часы и засыпает. Начни крутить, и примерно через полминуты она проснётся сама. Быстрее: коротко нажми кнопку.",
+  hUpd: "После обновления",
+  pUpd: "Удали датчик платы на часах и добавь его заново как датчик мощности, иначе часы могут не заметить скорость. Размер колеса: 2096 мм.",
+  hBtn: "Кнопка",
+  pBtn: "Держи 3 секунды, чтобы плата забыла велосипед и выбрала ближайший заново. Короткое нажатие будит плату.",
+  hSet: "Настройки",
+  pSet: "Вес, имя и поправка ватт меняются на <a href=\"https://antomanc.github.io/TrainerBridge/#settings\">странице TrainerBridge</a>, плата должна быть подключена по USB. Кнопку Install там не нажимай: она вернёт прошивку без лампочки.",
+  foot: "Основано на <a href=\"https://github.com/antomanc/TrainerBridge\">TrainerBridge</a> © 2026 Antonio Mancini, лицензия <a href=\"LICENSE\">GPL-3.0</a>. <a href=\"https://github.com/mvcaaa/velostend/tree/main/trainerbridge-atom\">Исходный код этой версии</a>.",
+  ver: "Версия",
+  verNote: "Цвет лампочки показывает, что делает плата."},
+fi: {
+  title: "TrainerBridge M5Stack ATOM Litelle",
+  s1: "Avaa tämä sivu tietokoneella Chromessa tai Edgessä.",
+  s2: "Liitä ATOM Lite USB-kaapelilla, joka siirtää dataa (pelkkä latauskaapeli ei riitä).",
+  s3: "Paina painiketta ja valitse laitteen portti.",
+  s4: "Jos asennus kysyy ”Erase device”, jätä ruutu tyhjäksi, niin asetukset säilyvät.",
+  install: "Asenna laiteohjelmisto",
+  unsup: "Tällä selaimella asennus ei onnistu. Käytä Chromea tai Edgeä tietokoneella.",
+  https: "Sivu on avattava https-osoitteesta.",
+  hLed: "Merkkivalon värit",
+  l0: "Ei pala lainkaan",
+  d0: "Ei virtaa",
+  l1: "Valkoinen",
+  d1: "Käynnistyy, noin sekunnin",
+  l2: "Himmeä sininen, vilkkuu",
+  d2: "Etsii pyörää. Polje",
+  l3: "Sininen, palaa tasaisesti",
+  d3: "Yhdistää pyörään",
+  l4: "Keltainen",
+  d4: "Pyörä yhdistetty, odottaa kelloa tai Zwiftiä",
+  l5: "Vihreä",
+  d5: "Sekä pyörä että kello (tai Zwift) on yhdistetty",
+  l6: "Ei pala, välähtää lyhyesti sinisenä 6 sekunnin välein",
+  d6: "Lepotilassa",
+  l7: "Violetti",
+  d7: "Painallus rekisteröity: laite on unohtanut pyörän ja etsii uudelleen",
+  hSleep: "Lepotila",
+  pSleep: "Kun et ole polkenut 10 minuuttiin, laite katkaisee yhteyden pyörään ja kelloon ja siirtyy lepotilaan. Ala polkea, niin se herää itsestään noin puolessa minuutissa. Nopeammin se herää, kun painat painiketta lyhyesti.",
+  hUpd: "Päivityksen jälkeen",
+  pUpd: "Poista laitteen anturi kellosta ja lisää se uudelleen tehoanturina, muuten kello ei ehkä huomaa nopeutta. Renkaan koko: 2096 mm.",
+  hBtn: "Painike",
+  pBtn: "Pidä painettuna 3 sekuntia, niin laite unohtaa pyörän ja valitsee uudelleen lähimmän. Lyhyt painallus herättää laitteen.",
+  hSet: "Asetukset",
+  pSet: "Paino, nimi ja tehon korjaus muutetaan <a href=\"https://antomanc.github.io/TrainerBridge/#settings\">TrainerBridgen sivulla</a>, kun laite on liitetty USB:llä. Älä paina siellä Install-painiketta: se palauttaisi laiteohjelmiston, joka ei tue merkkivaloa.",
+  foot: "Perustuu projektiin <a href=\"https://github.com/antomanc/TrainerBridge\">TrainerBridge</a> © 2026 Antonio Mancini, lisenssi <a href=\"LICENSE\">GPL-3.0</a>. <a href=\"https://github.com/mvcaaa/velostend/tree/main/trainerbridge-atom\">Tämän version lähdekoodi</a>.",
+  ver: "Versio",
+  verNote: "Merkkivalon väri kertoo, mitä laite tekee."}};
+const langSel = document.getElementById('lang');
+function setLang(l) {
+  document.documentElement.lang = langSel.value = l;
+  document.title = TEXT[l].title;
+  document.querySelectorAll('[data-i18n]').forEach(e => { e.innerHTML = TEXT[l][e.dataset.i18n]; });
+}
+let saved = null;
+try { saved = localStorage.getItem('lang'); } catch {}
+setLang([new URLSearchParams(location.search).get('lang'), saved].find(l => Object.hasOwn(TEXT, l)) || 'en');
+langSel.onchange = () => {
+  setLang(langSel.value);
+  try { localStorage.setItem('lang', langSel.value); } catch {}
+  try { history.replaceState(null, '', location.pathname); } catch {}
+};
+</script>
 </body>
 </html>
