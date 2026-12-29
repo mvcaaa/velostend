@@ -11,12 +11,12 @@ struct AtomColor {
 };
 
 namespace AtomLed {
-static constexpr AtomColor WHITE       = {24, 24, 24};  // starting up
-static constexpr AtomColor BLUE        = {0, 0, 50};    // searching (alternates with BLUE_DIM)
-static constexpr AtomColor BLUE_DIM    = {0, 0, 4};
-static constexpr AtomColor YELLOW      = {40, 24, 0};   // bike connected, waiting for the watch
-static constexpr AtomColor GREEN       = {0, 45, 0};    // bike and at least one watch/app connected
-static constexpr AtomColor MAGENTA     = {45, 0, 45};   // button accepted: bike forgotten
+static constexpr AtomColor WHITE       = {10, 10, 10};  // starting up
+static constexpr AtomColor BLUE        = {0, 0, 22};    // searching (alternates with BLUE_DIM)
+static constexpr AtomColor BLUE_DIM    = {0, 0, 2};
+static constexpr AtomColor YELLOW      = {17, 10, 0};   // bike connected, waiting for the watch
+static constexpr AtomColor GREEN       = {0, 18, 0};    // bike and at least one watch/app connected
+static constexpr AtomColor MAGENTA     = {19, 0, 19};   // button accepted: bike forgotten
 static constexpr unsigned long BLINK_MS = 500;
 
 // Pure state -> colour mapping (covered by the host tests).
