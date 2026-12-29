@@ -726,7 +726,7 @@ static bool rgbIs(AtomColor c) { return testRgb.pin==27 && testRgb.r==c.r && tes
 static void atomLedShowsEveryState() {
   using namespace AtomLed;
   for(AtomColor c:{WHITE,BLUE,BLUE_DIM,YELLOW,GREEN,MAGENTA}) CHECK(c.r+c.g+c.b>0);
-  CHECK(pick(false,false,false,0,0)==BLUE && pick(false,false,false,1,BLINK_MS)==BLUE_DIM);
+  CHECK(pick(false,false,false,0,0)==BLUE_DIM && pick(false,false,false,1,BLINK_MS)==OFF);
   CHECK(pick(false,false,true,0,BLINK_MS)==BLUE);
   CHECK(pick(false,true,false,0,0)==YELLOW && pick(false,true,false,1,0)==GREEN);
   CHECK(pick(true,true,false,1,0)==MAGENTA);

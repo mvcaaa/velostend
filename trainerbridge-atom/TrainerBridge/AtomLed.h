@@ -1,7 +1,8 @@
 #pragma once
 
 // M5Stack ATOM Lite: one RGB LED (SK6812, GPIO 27). Not part of upstream TrainerBridge.
-// While the board has power the LED is never dark, so "dark" always means "no power".
+// While searching it blinks dim blue / off; in every other state it is lit steadily,
+// so an LED that stays dark means "no power".
 
 #include <Arduino.h>
 
@@ -12,8 +13,9 @@ struct AtomColor {
 
 namespace AtomLed {
 static constexpr AtomColor WHITE       = {10, 10, 10};  // starting up
-static constexpr AtomColor BLUE        = {0, 0, 22};    // searching (alternates with BLUE_DIM)
-static constexpr AtomColor BLUE_DIM    = {0, 0, 2};
+static constexpr AtomColor BLUE        = {0, 0, 22};    // found the bike, connecting
+static constexpr AtomColor BLUE_DIM    = {0, 0, 4};     // searching (blinks with OFF)
+static constexpr AtomColor OFF         = {0, 0, 0};
 static constexpr AtomColor YELLOW      = {17, 10, 0};   // bike connected, waiting for the watch
 static constexpr AtomColor GREEN       = {0, 18, 0};    // bike and at least one watch/app connected
 static constexpr AtomColor MAGENTA     = {19, 0, 19};   // button accepted: bike forgotten
@@ -25,7 +27,7 @@ inline AtomColor pick(bool confirming, bool bikeConnected, bool connecting, unsi
   if (confirming) return MAGENTA;
   if (bikeConnected) return clients > 0 ? GREEN : YELLOW;
   if (connecting) return BLUE;
-  return (now / BLINK_MS) % 2 == 0 ? BLUE : BLUE_DIM;
+  return (now / BLINK_MS) % 2 == 0 ? BLUE_DIM : OFF;
 }
 
 // Sends the colour only when it changes.
