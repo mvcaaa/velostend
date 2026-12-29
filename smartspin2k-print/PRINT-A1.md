@@ -1,59 +1,61 @@
-# Печать на Bambu Lab A1: eSUN PETG+HS, сопло 0,4 мм
+# Printing on the Bambu Lab A1: eSUN PETG+HS, 0.4 mm nozzle
 
-Печатайте файлы из папки `ready-a1`: они уже лежат на столе нужной стороной, поворачивать их не надо.
-Положение, поддержки, время и расход проверены нарезкой в PrusaSlicer с параметрами, близкими к A1.
-На самом принтере эти файлы ещё не печатались, поэтому время в Bambu Studio будет немного другим.
+**English** | [Русский](PRINT-A1.ru.md) | [Suomi](PRINT-A1.fi.md)
 
-## Настройки в Bambu Studio
+Print the files from the `ready-a1` folder: they already lie on the bed the right way round, so do not rotate them.
+Orientation, supports, time and filament use were checked by slicing in PrusaSlicer with settings close to the A1.
+These files have not been printed on the printer itself yet, so the time in Bambu Studio will differ slightly.
 
-| Параметр | Значение |
+## Settings in Bambu Studio
+
+| Setting | Value |
 |---|---|
-| Принтер | Bambu Lab A1, 0.4 nozzle |
-| Пластина (Plate type) | Textured PEI Plate |
-| Филамент | Generic PETG |
-| Температура сопла | 250 °C (eSUN допускает 220-260) |
-| Температура стола | 75 °C (eSUN 75-90, Bambu для PETG 60-80) |
-| Профиль | 0.20mm Standard |
+| Printer | Bambu Lab A1, 0.4 nozzle |
+| Plate type | Textured PEI Plate |
+| Filament | Generic PETG |
+| Nozzle temperature | 250 °C (eSUN allows 220-260) |
+| Bed temperature | 75 °C (eSUN 75-90, Bambu for PETG 60-80) |
+| Profile | 0.20mm Standard |
 | Wall loops | 4 |
 | Sparse infill density / pattern | 40% / Gyroid |
 | Top / Bottom shell layers | 5 / 5 |
-| Support | только для деталей 01, 02, 03: Enable support + On build plate only |
-| Скорости, обдув, поток | не менять |
+| Support | parts 01, 02 and 03 only: Enable support + On build plate only |
+| Speeds, cooling, flow | leave as they are |
 
-Пластик рассчитан на скорость до 300 мм/с, но здесь важнее прочность, поэтому хватит обычного профиля PETG.
+The filament is rated for up to 300 mm/s, but strength matters more here, so the normal PETG profile is enough.
 
-## Порядок печати
+## Print order
 
-| Запуск | Детали | Поддержки | Время | Пластик |
+| Run | Parts | Supports | Time | Filament |
 |---|---|---|---|---|
-| 1. Проба | 07_arm_65mm, 06_gear_11T | нет | около 0,5 ч | 8 г |
-| 2 | 04_insert_ic4, 05_gear_40T, 08_mount_ic4 | нет | около 4 ч | 80 г |
-| 3 | 03_knob_cup | да | около 2 ч | 45 г |
-| 4 | 01_body_left | да | около 3,5 ч | 70 г |
-| 5 | 02_body_right | да | около 4 ч | 73 г |
+| 1. Test | 07_arm_65mm, 06_gear_11T | no | about 0.5 h | 8 g |
+| 2 | 04_insert_ic4, 05_gear_40T, 08_mount_ic4 | no | about 4 h | 80 g |
+| 3 | 03_knob_cup | yes | about 2 h | 45 g |
+| 4 | 01_body_left | yes | about 3.5 h | 70 g |
+| 5 | 02_body_right | yes | about 4 h | 73 g |
 
-Всего около 14 часов и 280 г, одной катушки хватит с запасом.
+About 14 hours and 280 g in total; one spool is more than enough.
 
-## Перед первой печатью
+## Before the first print
 
-1. Соберите принтер и пройдите калибровку, которую он предложит.
-2. Вымойте пластину тёплой водой с каплей средства для посуды, высушите и не трогайте рабочую сторону пальцами.
-3. Распечатайте запуск 1. Винт M5 должен входить в отверстие плеча, а слои не должны расходиться, если согнуть деталь руками.
-4. Если всё хорошо, печатайте остальное по порядку.
+1. Assemble the printer and run the calibration it offers.
+2. Wash the plate with warm water and a drop of dish soap, dry it, and keep your fingers off the print side.
+3. Print run 1. The M5 screw should fit into the hole in the arm, and the layers should not split when you bend the part by hand.
+4. If all is well, print the rest in order.
 
-Снимайте детали, когда пластина остынет. PETG хорошо держится на горячей.
+Remove the parts once the plate has cooled down. PETG sticks firmly to a hot plate.
 
-## Если что-то не так
+## If something goes wrong
 
-| Что видно | Что сделать |
+| What you see | What to do |
 |---|---|
-| Тонкие нити, пузырьки, треск при печати | Пластик набрал влагу: сушить 8 часов при 65-70 °C |
-| Угол детали отрывается от стола | Вымыть пластину, стол 80 °C, включить Brim 5 мм |
-| Слои легко расходятся | Сопло 255-260 °C, убрать сквозняк |
-| Подшипник или болт не входит | Не давить сильно, прислать фото и размер, поправим файл |
+| Thin strings, bubbles, crackling while printing | The filament has absorbed moisture: dry it for 8 hours at 65-70 °C |
+| A corner of the part lifts off the bed | Wash the plate, set the bed to 80 °C, enable a 5 mm Brim |
+| Layers split easily | Nozzle at 255-260 °C, remove draughts |
+| A bearing or bolt does not fit | Do not force it. Send a photo and the size, and we will fix the file |
 
-PLA для этих деталей не берите: рядом мотор, который греется, и постоянная нагрузка.
+Do not use PLA for these parts: there is a motor next to them that heats up, and the load is constant.
 
-Источники: [eSUN PETG-HS](https://www.spoolscout.com/data-sheets/esun/petg-petg-hs),
-[таблица материалов Bambu](https://wiki.bambulab.com/en/general/filament-guide-material-table),
-[рекомендации SmartSpin2k](https://github.com/doudar/SS2k-Hardware).
+Sources: [eSUN PETG-HS](https://www.spoolscout.com/data-sheets/esun/petg-petg-hs),
+[Bambu material table](https://wiki.bambulab.com/en/general/filament-guide-material-table),
+[SmartSpin2k recommendations](https://github.com/doudar/SS2k-Hardware).

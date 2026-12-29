@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Велостенд</title>
+<title>Bike bench</title>
 <style>
 :root{color-scheme:light;--page:#f3f4f4;--card:#fff;--ink:#191919;--ink2:#5c5c5c;--line:#dcdedf;
 --power:#257de0;--cad:#00b894;--hr:#f47230;--bad:#b92b2c;--warnbg:#fff1cf;--btn:#191919;--btnink:#fff}
@@ -16,8 +16,9 @@ main{max-width:1200px;margin:0 auto;padding:16px;display:grid;gap:14px}
 .bar .push{margin-left:auto}
 button{font:inherit;min-height:42px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button.main{background:var(--btn);color:var(--btnink);border-color:var(--btn);font-weight:600}
+select{font:inherit;min-height:42px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 button:disabled{opacity:.45;cursor:default}
-button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--power);outline-offset:2px}
+button:focus-visible,textarea:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid var(--power);outline-offset:2px}
 .status{color:var(--ink2);display:grid;gap:2px}
 .note{background:var(--warnbg);border-radius:8px;padding:10px 14px}
 .err{color:var(--bad)}
@@ -45,31 +46,32 @@ pre{margin:8px 0 0;max-height:240px;overflow:auto;font:13px/1.5 Consolas,monospa
 <body>
 <main>
 <div class="bar">
-  <button id="bBike">Подключить велосипед</button>
-  <button id="bHr">Подключить пульс</button>
-  <button id="bSim">Симулятор</button>
+  <button id="bBike" data-i18n="bikeOn">Connect bike</button>
+  <button id="bHr" data-i18n="hrOn">Connect heart rate</button>
+  <button id="bSim" data-i18n="sim">Simulator</button>
   <span class="push"></span>
-  <button id="bRec" class="main">Начать запись</button>
-  <button id="bCsv" disabled>Сохранить CSV</button>
-  <button id="bCc" disabled>Скопировать CSV</button>
-  <button id="bNew" disabled>Новая запись</button>
+  <button id="bRec" class="main" data-i18n="recStart">Start recording</button>
+  <button id="bCsv" disabled data-i18n="csvSave">Save CSV</button>
+  <button id="bCc" disabled data-i18n="csvCopy">Copy CSV</button>
+  <button id="bNew" disabled data-i18n="recNew">New recording</button>
 </div>
-<div class="status" role="status"><span id="sBike">Велосипед: не подключён</span><span id="sHr">Пульс: не подключён</span></div>
-<div id="nosup" class="note" hidden>Этот браузер не умеет работать с Bluetooth. На iPad и iPhone откройте эту страницу в приложении Bluefy, на компьютере с Bluetooth в Chrome или Edge. Симулятор работает и здесь.</div>
-<div id="simnote" class="note" hidden>Работает симулятор: все цифры ненастоящие.</div>
+<div class="bar"><div class="status" role="status"><span id="sBike">Bike: not connected</span><span id="sHr">Heart rate: not connected</span></div>
+  <span class="push"></span><select id="lang" aria-label="Language"><option value="en">English</option><option value="ru" lang="ru">Русский</option><option value="fi" lang="fi">Suomi</option></select></div>
+<div id="nosup" class="note" hidden data-i18n="nosup">This browser does not support Bluetooth. On an iPad or iPhone, open this page in the Bluefy app. On a computer with Bluetooth, use Chrome or Edge. The simulator works here too.</div>
+<div id="simnote" class="note" hidden data-i18n="simnote">The simulator is running: none of these numbers are real.</div>
 <div class="tiles">
-  <div class="tile"><div class="k"><i style="background:var(--power)"></i>Мощность</div><div class="v"><span id="vP">–</span><small>Вт</small></div><div class="s" id="goal"></div></div>
-  <div class="tile"><div class="k"><i style="background:var(--cad)"></i>Каденс, об/мин</div><div class="v"><span id="vC">–</span></div><div class="s" id="aC"></div></div>
-  <div class="tile"><div class="k"><i style="background:var(--hr)"></i>Пульс, уд/мин</div><div class="v"><span id="vH">–</span></div><div class="s" id="aH"></div></div>
-  <div class="tile"><div class="k">Время записи</div><div class="v" id="vT">0:00</div><div class="s" id="aP"></div></div>
+  <div class="tile"><div class="k"><i style="background:var(--power)"></i><span data-i18n="power">Power</span></div><div class="v"><span id="vP">–</span><small data-i18n="W">W</small></div><div class="s" id="goal"></div></div>
+  <div class="tile"><div class="k"><i style="background:var(--cad)"></i><span data-i18n="cad">Cadence, rpm</span></div><div class="v"><span id="vC">–</span></div><div class="s" id="aC"></div></div>
+  <div class="tile"><div class="k"><i style="background:var(--hr)"></i><span data-i18n="hr">Heart rate, bpm</span></div><div class="v"><span id="vH">–</span></div><div class="s" id="aH"></div></div>
+  <div class="tile"><div class="k" data-i18n="time">Recording time</div><div class="v" id="vT">0:00</div><div class="s" id="aP"></div></div>
 </div>
-<div class="panel"><div id="read">График появится после начала записи.</div><svg id="ch" viewBox="0 0 1140 430" role="img" aria-label="Мощность, каденс и пульс по времени записи"></svg></div>
-<details class="panel"><summary>Программа тренировки</summary>
-<p>Каждая строка: длительность и целевые ватты. Пустое поле означает езду без цели.</p>
-<textarea id="prog" rows="10" spellcheck="false" aria-label="Программа тренировки"></textarea>
+<div class="panel"><div id="read">The chart appears once you start recording.</div><svg id="ch" viewBox="0 0 1140 430" role="img" aria-label="Power, cadence and heart rate over the recording" data-i18n-aria="chart"></svg></div>
+<details class="panel"><summary data-i18n="prog">Workout program</summary>
+<p data-i18n="progHelp">One step per line: duration and target watts. Leave the field empty to ride without a target.</p>
+<textarea id="prog" rows="10" spellcheck="false" aria-label="Workout program" data-i18n-aria="prog"></textarea>
 <div id="progmsg" class="status"></div></details>
-<details class="panel" id="diag"><summary>Диагностика Bluetooth</summary>
-<div class="bar" style="margin-top:10px"><button id="bAny">Показать все устройства</button><button id="bCopy">Скопировать журнал</button></div>
+<details class="panel" id="diag"><summary data-i18n="diag">Bluetooth diagnostics</summary>
+<div class="bar" style="margin-top:10px"><button id="bAny" data-i18n="any">Show all devices</button><button id="bCopy" data-i18n="logCopy">Copy log</button></div>
 <pre id="log"></pre></details>
 </main>
 <script>
@@ -79,21 +81,220 @@ const STALE=4000, u16=n=>`0000${n.toString(16)}-0000-1000-8000-00805f9b34fb`, UU
 const now=()=>performance.now();
 const fmt=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
 
-/* ---------- журнал ---------- */
+/* ---------- languages: English by default, ?lang=ru or ?lang=fi, or the remembered choice ---------- */
+const TEXT={en:{
+title:"Bike bench",
+bikeOn:"Connect bike",
+hrOn:"Connect heart rate",
+sim:"Simulator",
+recStart:"Start recording",
+csvSave:"Save CSV",
+csvCopy:"Copy CSV",
+recNew:"New recording",
+nosup:"This browser does not support Bluetooth. On an iPad or iPhone, open this page in the Bluefy app. On a computer with Bluetooth, use Chrome or Edge. The simulator works here too.",
+simnote:"The simulator is running: none of these numbers are real.",
+power:"Power",
+cad:"Cadence, rpm",
+hr:"Heart rate, bpm",
+W:"W",
+time:"Recording time",
+noChart:"The chart appears once you start recording.",
+chart:"Power, cadence and heart rate over the recording",
+prog:"Workout program",
+progHelp:"One step per line: duration and target watts. Leave the field empty to ride without a target.",
+diag:"Bluetooth diagnostics",
+any:"Show all devices",
+logCopy:"Copy log",
+copied:"Copied",
+copySel:"Could not copy, select the text by hand",
+copyFail:"Could not copy",
+badPacket:"Could not parse packet: {0}",
+nBike:"Bike",
+nHr:"Heart rate",
+off:"not connected",
+pickLog:"Device selection: {0}",
+error:"error: {0}",
+lost:"{0}: connection lost",
+noAnswer:"the device did not respond",
+noName:"unnamed device",
+connecting:"{0}, connecting…",
+noSvc:"{0}: {1} not available ({2})",
+broke:"the connection dropped",
+noData:"{0} does not provide the data needed",
+okLog:"{0}: connected, {1}",
+ok:"{0}, connected ({1})",
+retry:"no connection, retrying in {0} s. Check that Zwift is closed, and turn the pedals or put the sensor on.",
+bikeOff:"Disconnect bike",
+hrOff:"Disconnect heart rate",
+simStop:"Stop simulator",
+simSt:"simulator",
+badLine:"Could not read line {0}. The format is 3:00 125. The previous program stays in use for now.",
+total:"Total {0}",
+noTarget:"No target",
+erase:"Erase current one?",
+pause:"Pause",
+resume:"Resume recording",
+shareLog:"Share: {0}",
+goal:"Target {0} W, {1} left",
+done:"Program finished",
+avg:"average {0}",
+powerW:"Power, W",
+dash:"dashed: target",
+hover:"Point at the chart to see the values.",
+readT:" (target {0})",
+read:"{0}: {1} W{2}, cadence {3}, heart rate {4}",
+restored:"Previous recording restored"},
+ru:{
+title:"Велостенд",
+bikeOn:"Подключить велосипед",
+hrOn:"Подключить пульс",
+sim:"Симулятор",
+recStart:"Начать запись",
+csvSave:"Сохранить CSV",
+csvCopy:"Скопировать CSV",
+recNew:"Новая запись",
+nosup:"Этот браузер не умеет работать с Bluetooth. На iPad и iPhone откройте эту страницу в приложении Bluefy, на компьютере с Bluetooth в Chrome или Edge. Симулятор работает и здесь.",
+simnote:"Работает симулятор: все цифры ненастоящие.",
+power:"Мощность",
+cad:"Каденс, об/мин",
+hr:"Пульс, уд/мин",
+W:"Вт",
+time:"Время записи",
+noChart:"График появится после начала записи.",
+chart:"Мощность, каденс и пульс по времени записи",
+prog:"Программа тренировки",
+progHelp:"Каждая строка: длительность и целевые ватты. Пустое поле означает езду без цели.",
+diag:"Диагностика Bluetooth",
+any:"Показать все устройства",
+logCopy:"Скопировать журнал",
+copied:"Скопировано",
+copySel:"Не удалось, выделите текст вручную",
+copyFail:"Не удалось скопировать",
+badPacket:"Не разобран пакет: {0}",
+nBike:"Велосипед",
+nHr:"Пульс",
+off:"не подключён",
+pickLog:"Выбор устройства: {0}",
+error:"ошибка: {0}",
+lost:"{0}: связь потеряна",
+noAnswer:"устройство не ответило",
+noName:"без имени",
+connecting:"{0}, подключаюсь…",
+noSvc:"{0}: {1} недоступен ({2})",
+broke:"связь прервалась",
+noData:"{0} не отдаёт нужных данных",
+okLog:"{0}: подключено, {1}",
+ok:"{0}, подключён ({1})",
+retry:"нет связи, повтор через {0} с. Проверьте, что Zwift закрыт, и покрутите педали или наденьте датчик.",
+bikeOff:"Отключить велосипед",
+hrOff:"Отключить пульс",
+simStop:"Остановить симулятор",
+simSt:"симулятор",
+badLine:"Не понял строку {0}. Нужен вид 3:00 125. Пока действует прежняя программа.",
+total:"Всего {0}",
+noTarget:"Без цели",
+erase:"Стереть текущую?",
+pause:"Пауза",
+resume:"Продолжить запись",
+shareLog:"Поделиться: {0}",
+goal:"Цель {0} Вт, ещё {1}",
+done:"Программа закончена",
+avg:"среднее {0}",
+powerW:"Мощность, Вт",
+dash:"пунктир: цель",
+hover:"Наведите курсор на график, чтобы увидеть значения.",
+readT:" (цель {0})",
+read:"{0}: {1} Вт{2}, каденс {3}, пульс {4}",
+restored:"Восстановлена предыдущая запись"},
+fi:{
+title:"Pyöräpenkki",
+bikeOn:"Yhdistä pyörä",
+hrOn:"Yhdistä syke",
+sim:"Simulaattori",
+recStart:"Aloita tallennus",
+csvSave:"Tallenna CSV",
+csvCopy:"Kopioi CSV",
+recNew:"Uusi tallennus",
+nosup:"Tämä selain ei tue Bluetoothia. Avaa sivu iPadissa tai iPhonessa Bluefy-sovelluksella ja Bluetoothilla varustetussa tietokoneessa Chromella tai Edgellä. Simulaattori toimii täälläkin.",
+simnote:"Simulaattori on käynnissä: luvut eivät ole todellisia.",
+power:"Teho",
+cad:"Kadenssi, rpm",
+hr:"Syke, bpm",
+W:"W",
+time:"Tallennuksen kesto",
+noChart:"Kaavio tulee näkyviin, kun tallennus alkaa.",
+chart:"Teho, kadenssi ja syke tallennuksen aikana",
+prog:"Harjoitusohjelma",
+progHelp:"Yksi vaihe riviä kohti: kesto ja tavoitewatit. Jätä kenttä tyhjäksi, jos haluat ajaa ilman tavoitetta.",
+diag:"Bluetooth-diagnostiikka",
+any:"Näytä kaikki laitteet",
+logCopy:"Kopioi loki",
+copied:"Kopioitu",
+copySel:"Kopiointi ei onnistunut, valitse teksti itse",
+copyFail:"Kopiointi ei onnistunut",
+badPacket:"Pakettia ei voitu tulkita: {0}",
+nBike:"Pyörä",
+nHr:"Syke",
+off:"ei yhdistetty",
+pickLog:"Laitteen valinta: {0}",
+error:"virhe: {0}",
+lost:"{0}: yhteys katkesi",
+noAnswer:"laite ei vastannut",
+noName:"nimetön laite",
+connecting:"{0}, yhdistetään…",
+noSvc:"{0}: {1} ei ole käytettävissä ({2})",
+broke:"yhteys katkesi",
+noData:"{0} ei lähetä tarvittavia tietoja",
+okLog:"{0}: yhdistetty, {1}",
+ok:"{0}, yhdistetty ({1})",
+retry:"ei yhteyttä, uusi yritys {0} s kuluttua. Varmista, että Zwift on suljettu, ja polje tai pue sykeanturi.",
+bikeOff:"Katkaise pyörän yhteys",
+hrOff:"Katkaise sykkeen yhteys",
+simStop:"Pysäytä simulaattori",
+simSt:"simulaattori",
+badLine:"Riviä {0} ei voitu lukea. Oikea muoto on 3:00 125. Edellinen ohjelma on toistaiseksi käytössä.",
+total:"Yhteensä {0}",
+noTarget:"Ei tavoitetta",
+erase:"Poistetaanko nykyinen?",
+pause:"Tauko",
+resume:"Jatka tallennusta",
+shareLog:"Jakaminen: {0}",
+goal:"Tavoite {0} W, jäljellä {1}",
+done:"Ohjelma on päättynyt",
+avg:"keskiarvo {0}",
+powerW:"Teho, W",
+dash:"katkoviiva: tavoite",
+hover:"Näet arvot osoittamalla kaaviota.",
+readT:" (tavoite {0})",
+read:"{0}: {1} W{2}, kadenssi {3}, syke {4}",
+restored:"Edellinen tallennus palautettu"}};
+let lang='en';
+try{lang=[new URLSearchParams(location.search).get('lang'),localStorage.getItem('lang')].find(l=>Object.hasOwn(TEXT,l))||'en'}catch{}
+const tr=(k,...a)=>TEXT[lang][k].replace(/\{(\d)\}/g,(_,i)=>a[i]);
+function applyLang(){ // changes texts in place, so Bluetooth and the recording keep running
+  document.documentElement.lang=$('lang').value=lang;document.title=tr('title');
+  document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=tr(e.dataset.i18n));
+  document.querySelectorAll('[data-i18n-aria]').forEach(e=>e.setAttribute('aria-label',tr(e.dataset.i18nAria)));
+  if(sim)$('bSim').textContent=tr('simStop');
+  for(const k in said)say(k,...said[k]);
+  buttons();readProg();ctl();show()}
+$('lang').onchange=()=>{lang=$('lang').value;store.set('lang',lang);try{history.replaceState(null,'',location.pathname)}catch{}applyLang()};
+
+/* ---------- log ---------- */
 const logs=[],lastRaw={};
-function log(t){logs.push(new Date().toLocaleTimeString('ru')+'  '+t);if(logs.length>300)logs.shift();if($('diag').open)$('log').textContent=logs.slice().reverse().join('\n')}
+function log(t){logs.push(new Date().toLocaleTimeString('en-GB')+'  '+t);if(logs.length>300)logs.shift();if($('diag').open)$('log').textContent=logs.slice().reverse().join('\n')}
 $('diag').ontoggle=()=>{$('log').textContent=logs.slice().reverse().join('\n')};
-$('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(logs.join('\n'));$('bCopy').textContent='Скопировано'}catch{$('bCopy').textContent='Не удалось, выделите текст вручную'}setTimeout(()=>$('bCopy').textContent='Скопировать журнал',2500)};
+$('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(logs.join('\n'));$('bCopy').textContent=tr('copied')}catch{$('bCopy').textContent=tr('copySel')}setTimeout(()=>$('bCopy').textContent=tr('logCopy'),2500)};
 function raw(tag,dv){const t=now();if(t-(lastRaw[tag]||-1e9)<5000)return;lastRaw[tag]=t;
   log(tag+': '+[...new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength)].map(b=>b.toString(16).padStart(2,'0')).join(' '))}
 
-/* ---------- текущие значения; меньший prio важнее, пока он свежий ---------- */
+/* ---------- live values; a lower prio wins while it is fresh ---------- */
 const live={};
 function put(k,v,prio){const o=live[k];if(o&&o.prio<prio&&now()-o.t<STALE)return;live[k]={v,prio,t:now()}}
 function get(k){const o=live[k];return o&&now()-o.t<STALE?o.v:null}
 function clearLive(keys){keys.forEach(k=>delete live[k])}
 
-/* ---------- разбор пакетов ---------- */
+/* ---------- packet parsing ---------- */
 function parseIndoorBike(d){ // FTMS 0x2AD2
   const f=d.getUint16(0,true),r={};let i=2;
   if(!(f&1)){r.speed=d.getUint16(i,true)/100;i+=2}
@@ -108,7 +309,7 @@ function parseIndoorBike(d){ // FTMS 0x2AD2
   if(f&512){const h=d.getUint8(i);i+=1;if(h)r.hr=h}
   return r}
 function parseHr(d){return d.getUint8(0)&1?d.getUint16(1,true):d.getUint8(1)}
-function crankMeter(){let p=null,c=null,chg=0;return(rev,tm)=>{ // счётчик оборотов -> об/мин
+function crankMeter(){let p=null,c=null,chg=0;return(rev,tm)=>{ // revolution counter -> rpm
   if(p){const dr=(rev-p[0])&0xffff,dt=(tm-p[1])&0xffff;
     if(dr&&dt){const x=dr*1024*60/dt;if(x<250)c=x;chg=now()}else if(now()-chg>2500)c=0}
   else chg=now();
@@ -121,14 +322,15 @@ function onCps(d){raw('CPS 2A63',d);const f=d.getUint16(0,true);put('power',d.ge
   if(f&32){const c=cpsCad(d.getUint16(i,true),d.getUint16(i+2,true));if(c!=null)put('cad',c,2)}tick()}
 function onCsc(d){raw('CSC 2A5B',d);const f=d.getUint8(0);let i=1;if(f&1)i+=6;
   if(f&2){const c=cscCad(d.getUint16(i,true),d.getUint16(i+2,true));if(c!=null)put('cad',c,3)}tick()}
-function onHr(d,prio=1){raw(prio>1?'HR 2A37 (велосипед)':'HR 2A37',d);const h=parseHr(d);if(h)put('hr',h,prio);tick()}
-const guard=fn=>e=>{try{fn(e.target.value)}catch(x){log('Не разобран пакет: '+x.message)}};
+function onHr(d,prio=1){raw(prio>1?'HR 2A37 (via bike)':'HR 2A37',d);const h=parseHr(d);if(h)put('hr',h,prio);tick()}
+const guard=fn=>e=>{try{fn(e.target.value)}catch(x){log(tr('badPacket',x.message))}};
 
 /* ---------- Bluetooth ---------- */
 const SVC=[[UU.ftms,0x2ad2,onFtms,'FTMS'],[UU.cps,0x2a63,onCps,'Cycling Power'],[UU.csc,0x2a5b,onCsc,'Speed/Cadence'],[UU.hr,0x2a37,onHr,'Heart Rate']];
 const links={bike:null,hr:null};
-const NAME={bike:'Велосипед',hr:'Пульс'},EL={bike:'sBike',hr:'sHr'};
-function say(kind,t,bad){const e=$(EL[kind]);e.textContent=NAME[kind]+': '+t;e.classList.toggle('err',!!bad)}
+const NAME={bike:'nBike',hr:'nHr'},EL={bike:'sBike',hr:'sHr'};
+const said={bike:['off'],hr:['off']}; // key, bad, arguments: kept so that a language change can redraw the line
+function say(kind,...a){said[kind]=a;const[key,bad,...args]=a,e=$(EL[kind]);e.textContent=tr(NAME[kind])+': '+tr(key,...args);e.classList.toggle('err',!!bad)}
 async function pick(kind,any){
   if(sim)stopSim();
   const all=[UU.ftms,UU.cps,UU.csc,UU.hr];
@@ -137,50 +339,50 @@ async function pick(kind,any){
     :{filters:[{services:[UU.ftms]},{services:[UU.cps]},{services:[UU.csc]}],optionalServices:all};
   let dev;
   try{dev=await navigator.bluetooth.requestDevice(opt)}
-  catch(e){log('Выбор устройства: '+e.name+' '+e.message);if(e.name!=='NotFoundError')say(kind,'ошибка: '+e.message,true);return}
+  catch(e){log(tr('pickLog',e.name+' '+e.message));if(e.name!=='NotFoundError')say(kind,'error',true,e.message);return}
   drop(kind);
   const L={dev,kind,on:true,tries:0};links[kind]=L;
-  dev.addEventListener('gattserverdisconnected',()=>{if(links[kind]===L&&L.on&&!L.busy){log(NAME[kind]+': связь потеряна');again(L)}});
+  dev.addEventListener('gattserverdisconnected',()=>{if(links[kind]===L&&L.on&&!L.busy){log(tr('lost',tr(NAME[kind])));again(L)}});
   buttons();open(L)}
-const within=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('устройство не ответило')),ms))]);
+const within=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error(tr('noAnswer'))),ms))]);
 async function open(L){
   if(!L.on)return;
   L.busy=true;let ok=false;
-  const nm=L.dev.name||'без имени';say(L.kind,nm+', подключаюсь…');
+  const nm=L.dev.name||tr('noName');say(L.kind,'connecting',false,nm);
   try{
     const g=await within(L.dev.gatt.connect(),20000),got=[];
     for(const[s,c,fn,t]of SVC){
       if(L.kind==='hr'&&s!==UU.hr)continue;
       try{const ch=await(await g.getPrimaryService(s)).getCharacteristic(u16(c));
         L.h=L.h||{};if(L.h[c])L.h[c][0].removeEventListener('characteristicvaluechanged',L.h[c][1]);
-        const h=guard(fn===onHr&&L.kind==='bike'?d=>onHr(d,2):fn); // свой датчик важнее пульса через велосипед
+        const h=guard(fn===onHr&&L.kind==='bike'?d=>onHr(d,2):fn); // a dedicated sensor wins over heart rate relayed by the bike
         L.h[c]=[ch,h];ch.addEventListener('characteristicvaluechanged',h);
         await ch.startNotifications();got.push(t)}
-      catch(e){log(`${nm}: ${t} недоступен (${e.name})`)}}
+      catch(e){log(tr('noSvc',nm,t,e.name))}}
     if(!L.on){L.dev.gatt.disconnect();return}
-    if(!g.connected)throw new Error('связь прервалась');
-    if(!got.length){L.on=false;L.dev.gatt.disconnect();links[L.kind]=null;say(L.kind,nm+' не отдаёт нужных данных',true);buttons();return}
-    ok=true;L.tries=0;log(nm+': подключено, '+got.join(', '));say(L.kind,nm+', подключён ('+got.join(', ')+')')}
+    if(!g.connected)throw new Error(tr('broke'));
+    if(!got.length){L.on=false;L.dev.gatt.disconnect();links[L.kind]=null;say(L.kind,'noData',true,nm);buttons();return}
+    ok=true;L.tries=0;log(tr('okLog',nm,got.join(', ')));say(L.kind,'ok',false,nm,got.join(', '))}
   catch(e){log(nm+': '+e.name+' '+e.message)}
   finally{L.busy=false}
   if(!ok&&L.on)again(L)}
 function again(L){L.tries++;const s=Math.min(15,2*L.tries);
-  say(L.kind,`нет связи, повтор через ${s} с. Проверьте, что Zwift закрыт, и покрутите педали или наденьте датчик.`,true);
+  say(L.kind,'retry',true,s);
   clearTimeout(L.tm);L.tm=setTimeout(()=>open(L),s*1000)}
 function drop(kind){const L=links[kind];if(!L)return;L.on=false;clearTimeout(L.tm);links[kind]=null;
   for(const c in L.h||{})L.h[c][0].removeEventListener('characteristicvaluechanged',L.h[c][1]);
   if(L.dev.gatt.connected)L.dev.gatt.disconnect();
   clearLive(kind==='hr'?['hr']:['power','cad','speed','res']);cpsCad=crankMeter();cscCad=crankMeter();
-  say(kind,'не подключён');buttons()}
-function buttons(){$('bBike').textContent=links.bike?'Отключить велосипед':'Подключить велосипед';$('bHr').textContent=links.hr?'Отключить пульс':'Подключить пульс'}
+  say(kind,'off');buttons()}
+function buttons(){$('bBike').textContent=tr(links.bike?'bikeOff':'bikeOn');$('bHr').textContent=tr(links.hr?'hrOff':'hrOn')}
 $('bBike').onclick=()=>links.bike?drop('bike'):pick('bike');
 $('bHr').onclick=()=>links.hr?drop('hr'):pick('hr');
 $('bAny').onclick=()=>pick('bike',true);
-// расширения и браузеры для iPad могут добавить Bluetooth чуть позже загрузки страницы
+// extensions and iPad browsers may add Bluetooth a little after the page loads
 function checkBt(){const no=!navigator.bluetooth;$('nosup').hidden=!no;['bBike','bHr','bAny'].forEach(i=>$(i).disabled=no)}
 [0,500,1500,4000].forEach(t=>setTimeout(checkBt,t));
 
-/* ---------- симулятор: делает настоящие байты и шлёт их в тот же разбор ---------- */
+/* ---------- simulator: builds real bytes and feeds them to the same parsers ---------- */
 let sim=null;
 function startSim(){drop('bike');drop('hr');clearLive(Object.keys(live));
   const s={p:80,h:95};
@@ -188,11 +390,11 @@ function startSim(){drop('bike');drop('hr');clearLive(Object.keys(live));
     const c=74+Math.sin(now()/9000)*5+(Math.random()-.5)*2,d=new DataView(new ArrayBuffer(8));
     d.setUint16(0,0x44,true);d.setUint16(2,Math.round((12+s.p*.12)*100),true);d.setUint16(4,Math.round(c*2),true);d.setInt16(6,Math.round(s.p),true);onFtms(d);
     const h=new DataView(new ArrayBuffer(2));h.setUint8(1,Math.round(s.h));onHr(h)},500);
-  sim=s;$('bSim').textContent='Остановить симулятор';$('simnote').hidden=false;say('bike','симулятор');say('hr','симулятор')}
-function stopSim(){clearInterval(sim.id);sim=null;clearLive(Object.keys(live));$('bSim').textContent='Симулятор';$('simnote').hidden=true;say('bike','не подключён');say('hr','не подключён')}
+  sim=s;$('bSim').textContent=tr('simStop');$('simnote').hidden=false;say('bike','simSt');say('hr','simSt')}
+function stopSim(){clearInterval(sim.id);sim=null;clearLive(Object.keys(live));$('bSim').textContent=tr('sim');$('simnote').hidden=true;say('bike','off');say('hr','off')}
 $('bSim').onclick=()=>sim?stopSim():startSim();
 
-/* ---------- программа ---------- */
+/* ---------- program ---------- */
 const DEF='3:50 90\n3:00 125\n1:00 145\n1:30 110\n3:00 125\n1:00 145\n1:30 110\n3:00 125\n1:00 145\n3:00 60';
 let steps=[];
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}},del(k){try{localStorage.removeItem(k)}catch{}}};
@@ -200,13 +402,13 @@ function readProg(){const out=[],bad=[];let t=0;
   $('prog').value.split('\n').forEach((l,i)=>{if(!l.trim())return;const m=l.trim().match(/^(\d+):([0-5]\d)\s+(\d{1,4})$/);
     const s=m?+m[1]*60+ +m[2]:0;if(!s){bad.push(i+1);return}out.push({a:t,b:t+=s,w:+m[3]})});
   const e=$('progmsg');e.classList.toggle('err',bad.length>0);
-  if(bad.length){e.textContent='Не понял строку '+bad.join(', ')+'. Нужен вид 3:00 125. Пока действует прежняя программа.';return}
-  steps=out;e.textContent=out.length?'Всего '+fmt(t):'Без цели';store.set('bench.prog',$('prog').value);draw()}
+  if(bad.length){e.textContent=tr('badLine',bad.join(', '));return}
+  steps=out;e.textContent=out.length?tr('total',fmt(t)):tr('noTarget');store.set('bench.prog',$('prog').value);draw()}
 $('prog').value=store.get('bench.prog')??DEF;$('prog').oninput=readProg;
 const stepAt=t=>steps.find(s=>t>=s.a&&t<s.b);
 const target=t=>stepAt(t)?.w??null;
 
-/* ---------- запись ---------- */
+/* ---------- recording ---------- */
 let rec=[],run=false,base=0,t0=0,started=null,lock=null,hover=null;
 const elapsed=()=>base+(run?(now()-t0)/1000:0);
 let savedAt=0;
@@ -221,27 +423,27 @@ async function wake(){try{if(run&&document.visibilityState==='visible')lock=awai
 document.addEventListener('visibilitychange',wake);
 $('bRec').onclick=()=>{if(run){base=elapsed();run=false;save();lock?.release().catch(()=>{});lock=null}
   else{started=started||Date.now();t0=now();run=true;wake()}tick();ctl()};
-$('bNew').onclick=()=>{if($('bNew').dataset.sure!=='1'){$('bNew').dataset.sure='1';$('bNew').textContent='Стереть текущую?';setTimeout(ctl,4000);return}
+$('bNew').onclick=()=>{if($('bNew').dataset.sure!=='1'){$('bNew').dataset.sure='1';$('bNew').textContent=tr('erase');setTimeout(ctl,4000);return}
   rec=[];base=0;started=null;run=false;store.del('bench.rec');ctl();draw();show()};
-function ctl(){$('bRec').textContent=run?'Пауза':rec.length?'Продолжить запись':'Начать запись';$('bCsv').disabled=$('bCc').disabled=!rec.length;$('bNew').disabled=run||!rec.length;$('bNew').dataset.sure='';$('bNew').textContent='Новая запись'}
+function ctl(){$('bRec').textContent=tr(run?'pause':rec.length?'resume':'recStart');$('bCsv').disabled=$('bCc').disabled=!rec.length;$('bNew').disabled=run||!rec.length;$('bNew').dataset.sure='';$('bNew').textContent=tr('recNew')}
 window.addEventListener('pagehide',save);
 const num=v=>v==null?'':String(v).replace('.',',');
 const stamp=t=>{const p=n=>String(n).padStart(2,'0'),d=new Date(t);return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`};
-const csv=()=>'время;секунда;мощность_Вт;каденс;пульс;цель_Вт;скорость_кмч;сопротивление;симулятор\r\n'+rec.map(r=>[stamp(r[8]),...r.slice(0,8).map(num)].join(';')).join('\r\n');
+const csv=()=>'time;second;power_W;cadence;heart_rate;target_W;speed_kmh;resistance;simulator\r\n'+rec.map(r=>[stamp(r[8]),...r.slice(0,8).map(num)].join(';')).join('\r\n');
 const isIOS=/iPad|iPhone/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-$('bCsv').onclick=async()=>{const name='zaezd-'+stamp(started).replace(/[: ]/g,'-')+'.csv',f=new File(['\ufeff'+csv()],name,{type:'text/csv'});
-  if(isIOS&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return;log('Поделиться: '+e.message)}}
+$('bCsv').onclick=async()=>{const name='ride-'+stamp(started).replace(/[: ]/g,'-')+'.csv',f=new File(['\ufeff'+csv()],name,{type:'text/csv'});
+  if(isIOS&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return;log(tr('shareLog',e.message))}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
-$('bCc').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('bCc').textContent='Скопировано'}catch{$('bCc').textContent='Не удалось скопировать'}setTimeout(()=>$('bCc').textContent='Скопировать CSV',2500)};
+$('bCc').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('bCc').textContent=tr('copied')}catch{$('bCc').textContent=tr('copyFail')}setTimeout(()=>$('bCc').textContent=tr('csvCopy'),2500)};
 
-/* ---------- экран ---------- */
+/* ---------- display ---------- */
 const avg=i=>{const a=rec.map(r=>r[i]).filter(v=>v!=null);return a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null};
 const r0=v=>v==null?'–':Math.round(v);
 function show(){$('vP').textContent=r0(get('power'));$('vC').textContent=r0(get('cad'));$('vH').textContent=r0(get('hr'));
   const t=elapsed(),s=stepAt(t);$('vT').textContent=fmt(t);
-  $('goal').textContent=s?`Цель ${s.w} Вт, ещё ${fmt(s.b-t)}`:steps.length&&rec.length?'Программа закончена':''}
-function averages(){const f=(i,u)=>{const a=avg(i);return a==null?'':`среднее ${a}${u}`};$('aC').textContent=f(2,'');$('aH').textContent=f(3,'');$('aP').textContent=f(1,' Вт')}
-let W=1140;const PL=44,PR=16,ROWS=[{i:1,n:'Мощность, Вт',c:'--power',y:22,h:170,min:0,top:150},{i:2,n:'Каденс, об/мин',c:'--cad',y:226,h:70,min:0,top:100},{i:3,n:'Пульс, уд/мин',c:'--hr',y:330,h:70,min:60,top:160}];
+  $('goal').textContent=s?tr('goal',s.w,fmt(s.b-t)):steps.length&&rec.length?tr('done'):''}
+function averages(){const f=(i,u)=>{const a=avg(i);return a==null?'':tr('avg',a+u)};$('aC').textContent=f(2,'');$('aH').textContent=f(3,'');$('aP').textContent=f(1,' '+tr('W'))}
+let W=1140;const PL=44,PR=16,ROWS=[{i:1,n:'powerW',c:'--power',y:22,h:170,min:0,top:150},{i:2,n:'cad',c:'--cad',y:226,h:70,min:0,top:100},{i:3,n:'hr',c:'--hr',y:330,h:70,min:60,top:160}];
 function span(){return Math.max(60,rec.length?rec[rec.length-1][0]:0,steps.length?steps[steps.length-1].b:0)}
 function draw(){averages();W=Math.max(300,$('ch').clientWidth||1140);$('ch').setAttribute('viewBox',`0 0 ${W} 430`);
   const T=span(),X=t=>PL+(W-PL-PR)*t/T;let o='';
@@ -249,10 +451,10 @@ function draw(){averages();W=Math.max(300,$('ch').clientWidth||1140);$('ch').set
     let top=R.top;for(const r of rec)if(r[R.i]>top)top=r[R.i];if(R.i===1)for(const s of steps)if(s.w>top)top=s.w;
     top=Math.ceil(top/50)*50;if(R.i===3)top=Math.ceil(top/20)*20;
     const Y=v=>R.y+R.h-R.h*Math.max(0,(v-R.min))/(top-R.min);
-    o+=`<text class="t" x="${PL}" y="${R.y-8}">${R.n}</text>`;
+    o+=`<text class="t" x="${PL}" y="${R.y-8}">${tr(R.n)}</text>`;
     for(const v of[R.min,(R.min+top)/2,top])o+=`<line x1="${PL}" x2="${W-PR}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${PL-8}" y="${Y(v)+4}" text-anchor="end">${Math.round(v)}</text>`;
     if(R.i===1&&steps.length){o+=`<path d="${steps.map((s,k)=>`${k?'L':'M'}${X(s.a).toFixed(1)} ${Y(s.w)}L${X(s.b).toFixed(1)} ${Y(s.w)}`).join('')}" fill="none" stroke="var(--ink2)" stroke-width="2" stroke-dasharray="5 4"/>`;
-      o+=`<text x="${W-PR}" y="${R.y-8}" text-anchor="end">пунктир: цель</text>`}
+      o+=`<text x="${W-PR}" y="${R.y-8}" text-anchor="end">${tr('dash')}</text>`}
     let d='',pen=false,pt=-9;for(const r of rec){const v=r[R.i];if(v==null){pen=false;continue}if(r[0]-pt>5)pen=false;d+=`${pen?'L':'M'}${X(r[0]).toFixed(1)} ${Y(v).toFixed(1)}`;pen=true;pt=r[0]}
     if(d)o+=`<path d="${d}" fill="none" stroke="var(${R.c})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
   }
@@ -260,17 +462,17 @@ function draw(){averages();W=Math.max(300,$('ch').clientWidth||1140);$('ch').set
   for(let t=0;t<=T;t+=st)o+=`<text x="${X(t)}" y="424" text-anchor="middle">${fmt(t)}</text>`;
   o+=`<line id="cur" y1="22" y2="400" stroke="var(--ink2)" visibility="hidden"/>`;
   $('ch').innerHTML=o;cursor()}
-function cursor(){const L=$('cur');if(!rec.length){$('read').textContent='График появится после начала записи.';return}
-  if(hover==null){$('read').textContent='Наведите курсор на график, чтобы увидеть значения.';return}
+function cursor(){const L=$('cur');if(!rec.length){$('read').textContent=tr('noChart');return}
+  if(hover==null){$('read').textContent=tr('hover');return}
   let r=rec[0];for(const q of rec)if(Math.abs(q[0]-hover)<Math.abs(r[0]-hover))r=q;
   const x=PL+(W-PL-PR)*r[0]/span();L.setAttribute('x1',x);L.setAttribute('x2',x);L.setAttribute('visibility','visible');
-  $('read').textContent=`${fmt(r[0])}: ${r0(r[1])} Вт${r[4]==null?'':` (цель ${r[4]})`}, каденс ${r0(r[2])}, пульс ${r0(r[3])}`}
+  $('read').textContent=tr('read',fmt(r[0]),r0(r[1]),r[4]==null?'':tr('readT',r[4]),r0(r[2]),r0(r[3]))}
 $('ch').onpointermove=e=>{const b=$('ch').getBoundingClientRect();hover=((e.clientX-b.left)/b.width*W-PL)/(W-PL-PR)*span();cursor()};
 $('ch').onpointerleave=()=>{hover=null;$('cur')?.setAttribute('visibility','hidden');cursor()};
 
-/* ---------- старт ---------- */
-try{const s=JSON.parse(store.get('bench.rec'));if(s?.rec?.length){rec=s.rec;base=s.base;started=s.started;log('Восстановлена предыдущая запись')}}catch{}
-readProg();ctl();show();draw();setInterval(tick,250);window.addEventListener('resize',draw);
+/* ---------- start ---------- */
+try{const s=JSON.parse(store.get('bench.rec'));if(s?.rec?.length){rec=s.rec;base=s.base;started=s.started;log(tr('restored'))}}catch{}
+applyLang();setInterval(tick,250);window.addEventListener('resize',draw);
 </script>
 </body>
 </html>

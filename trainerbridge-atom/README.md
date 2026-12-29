@@ -1,21 +1,23 @@
-# TrainerBridge для M5Stack ATOM Lite
+# TrainerBridge for M5Stack ATOM Lite
 
-Изменённая 2026-12-29 версия [TrainerBridge](https://github.com/antomanc/TrainerBridge) v0.2.0
-(© 2026 Antonio Mancini, GPL-3.0, см. `LICENSE`).
-Установка: https://mvcaaa.github.io/velostend/trainerbridge-atom/
+**English** | [Русский](README.ru.md) | [Suomi](README.fi.md)
 
-Отличия от v0.2.0:
-- `AtomLed.h`: состояние показывает RGB-лампочка (GPIO 27), при поиске велосипеда она мигает тускло-синим, во сне коротко вспыхивает раз в 6 секунд, в остальных состояниях горит ровно.
-- Кнопка на GPIO 39 вместо GPIO 0.
-- `WheelControlPoint.h`: контрольные точки 0x2A66 и 0x2A55 (Set Cumulative Value). Без 0x2A66 часы Fenix 7,
-  по [наблюдению другого проекта](https://github.com/Pilleo/CyclingPowerESP32Garmin), не берут скорость от датчика мощности.
-- Сон: 10 минут без педалирования, и плата разрывает связь с велосипедом и часами и реже ищет велосипед (`SLEEP_*` в `Config.h`).
-  Найденный велосипед сначала проверяется: если педали стоят, плата отключается и спит дальше.
-- Остальной обмен по Bluetooth не менялся.
+A version of [TrainerBridge](https://github.com/antomanc/TrainerBridge) v0.2.0, modified on 2026-12-29
+(© 2026 Antonio Mancini, GPL-3.0, see `LICENSE`).
+Install: https://mvcaaa.github.io/velostend/trainerbridge-atom/
 
-Тесты: `bash tests/run.sh`.
+Differences from v0.2.0:
+- `AtomLed.h`: the RGB LED (GPIO 27) shows the state. It blinks dim blue while searching for the bike, flashes briefly every 6 seconds when asleep, and stays steady in all other states.
+- The button is on GPIO 39 instead of GPIO 0.
+- `WheelControlPoint.h`: control points 0x2A66 and 0x2A55 (Set Cumulative Value). Without 0x2A66, Fenix 7 watches
+  do not take speed from a power sensor, as [another project observed](https://github.com/Pilleo/CyclingPowerESP32Garmin).
+- Sleep: after 10 minutes without pedalling, the board disconnects from the bike and the watch and searches for the bike less often (`SLEEP_*` in `Config.h`).
+  When it finds the bike, it checks it first: if the pedals are not turning, the board disconnects and goes back to sleep.
+- The rest of the Bluetooth communication is unchanged.
 
-Сборка: `python3 build.py TrainerBridge out`. Папка из `TB_BUILD` (по умолчанию `/tmp/bld`) должна содержать
-распакованные `x_esp32-core-3.3.12` и `x_esp32-libs-3.3.12` (релиз arduino-esp32 3.3.12),
-`gcc/xtensa-esp-elf` (crosstool-NG esp-14.2.0_20260121) и `nimble` (NimBLE-Arduino 2.5.1); нужен `pip install esptool`.
-Можно собрать и в Arduino IDE: плата ESP32 Dev Module, ядро 3.3.12, NimBLE-Arduino 2.5.1.
+Tests: `bash tests/run.sh`.
+
+Build: `python3 build.py TrainerBridge out`. The folder given in `TB_BUILD` (`/tmp/bld` by default) must contain
+the unpacked `x_esp32-core-3.3.12` and `x_esp32-libs-3.3.12` (arduino-esp32 release 3.3.12),
+`gcc/xtensa-esp-elf` (crosstool-NG esp-14.2.0_20260121) and `nimble` (NimBLE-Arduino 2.5.1); `pip install esptool` is also needed.
+It can also be built in the Arduino IDE: board ESP32 Dev Module, core 3.3.12, NimBLE-Arduino 2.5.1.
