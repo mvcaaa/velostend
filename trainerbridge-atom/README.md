@@ -5,9 +5,11 @@
 Установка: https://mvcaaa.github.io/velostend/trainerbridge-atom/
 
 Отличия от v0.2.0:
-- `AtomLed.h`: состояние показывает RGB-лампочка (GPIO 27), пока есть питание, она не гаснет.
+- `AtomLed.h`: состояние показывает RGB-лампочка (GPIO 27), при поиске велосипеда она мигает тускло-синим, в остальных состояниях горит ровно.
 - Кнопка на GPIO 39 вместо GPIO 0.
-- Обмен по Bluetooth не менялся.
+- `WheelControlPoint.h`: контрольные точки 0x2A66 и 0x2A55 (Set Cumulative Value). Без 0x2A66 часы Fenix 7,
+  по [наблюдению другого проекта](https://github.com/Pilleo/CyclingPowerESP32Garmin), не берут скорость от датчика мощности.
+- Остальной обмен по Bluetooth не менялся.
 
 Тесты: `bash tests/run.sh`.
 

@@ -24,6 +24,7 @@ static const NimBLEUUID UUID_FTMS_STATUS("2ADA");
 // Cycling Power Service (CPS) Characteristics
 static const NimBLEUUID UUID_CYCLING_POWER_MEASUREMENT("2A63");
 static const NimBLEUUID UUID_CYCLING_POWER_FEATURE("2A65");
+static const NimBLEUUID UUID_CYCLING_POWER_CONTROL_POINT("2A66");
 static const NimBLEUUID UUID_SENSOR_LOCATION("2A5D");
 
 // Cycling Speed and Cadence (CSC) Characteristics

@@ -726,7 +726,7 @@ static bool rgbIs(AtomColor c) { return testRgb.pin==27 && testRgb.r==c.r && tes
 static void atomLedShowsEveryState() {
   using namespace AtomLed;
   for(AtomColor c:{WHITE,BLUE,BLUE_DIM,YELLOW,GREEN,MAGENTA}) CHECK(c.r+c.g+c.b>0);
-  CHECK(pick(false,false,false,0,0)==BLUE && pick(false,false,false,1,BLINK_MS)==BLUE_DIM);
+  CHECK(pick(false,false,false,0,0)==BLUE_DIM && pick(false,false,false,1,BLINK_MS)==OFF);
   CHECK(pick(false,false,true,0,BLINK_MS)==BLUE);
   CHECK(pick(false,true,false,0,0)==YELLOW && pick(false,true,false,1,0)==GREEN);
   CHECK(pick(true,true,false,1,0)==MAGENTA);
@@ -738,6 +738,36 @@ static void atomLedShowsEveryState() {
   proxyServer->connectedCount=1; loop(); CHECK(rgbIs(GREEN));
   const auto writes=testRgb.writes; loop(); CHECK(testRgb.writes==writes); // only on change
   proxyServer->connectedCount=before; loop();
+}
+
+// ATOM build: Set Cumulative Value moves the wheel counter in both services, answers only the sender.
+static void wheelControlPointSetsCounter() {
+  subscribeBothClients();
+  NimBLEConnInfo info(GARMIN);
+  auto write=[&](NimBLECharacteristic* c,const Bytes& b) {
+    c->indications.clear(); c->setValue(b.data(),b.size());
+    c->callbacks->onWrite(c,info);
+  };
+  auto answered=[&](NimBLECharacteristic* c,const Bytes& b) {
+    return c->indications.size()==1 && c->indications[0].handle==GARMIN && c->indications[0].bytes==b;
+  };
+  auto* cps=virtualCpsControlPointChr; auto* csc=virtualCscControlPointChr;
+  CHECK(cps && csc);
+  const uint32_t raw=virtualSpeedModel.getCumulativeRevs();
+  write(cps,{0x01,0x10,0x27,0,0}); CHECK(answered(cps,{0x20,0x01,0x01})); // 10000
+  clearDeliveries(); notifyBoth(100);
+  const uint32_t moved=10000+(virtualSpeedModel.getCumulativeRevs()-raw);
+  CHECK(readU32(virtualCpsMeasurementChr->notifications.back().bytes.data(),4)==moved);
+  CHECK(readU32(virtualCscMeasurementChr->notifications.back().bytes.data(),1)==moved);
+  write(csc,{0x01,0,0,0,0}); CHECK(answered(csc,{0x10,0x01,0x01}));
+  CHECK(wheelControlPoint.apply(raw)==0);
+  write(cps,{0x01,0}); CHECK(answered(cps,{0x20,0x01,0x03})); // truncated
+  write(cps,{0x0C}); CHECK(answered(cps,{0x20,0x0C,0x02}));   // not supported
+  CHECK(wheelControlPoint.apply(raw)==0);
+  write(cps,{}); CHECK(cps->indications.empty());
+  write(cps,{0x01,uint8_t(raw),uint8_t(raw>>8),uint8_t(raw>>16),uint8_t(raw>>24)});
+  CHECK(wheelControlPoint.apply(raw)==raw); // back to no offset for the next tests
+  clearDeliveries();
 }
 
 static void bootButtonForgetsTrainerAndPicksAgain() {
@@ -893,6 +923,7 @@ int main() {
     T(retriesScanWhenScanStartFails),
     T(rememberedTrainerIgnoresCloserOnes),
     T(atomLedShowsEveryState),
+    T(wheelControlPointSetsCounter),
     T(bootButtonForgetsTrainerAndPicksAgain),
     T(serialSetSavesValidatesAndApplies),
     T(settingsSurviveRebootAndResetErasesThem),
