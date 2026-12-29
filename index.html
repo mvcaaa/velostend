@@ -121,7 +121,7 @@ function onCps(d){raw('CPS 2A63',d);const f=d.getUint16(0,true);put('power',d.ge
   if(f&32){const c=cpsCad(d.getUint16(i,true),d.getUint16(i+2,true));if(c!=null)put('cad',c,2)}tick()}
 function onCsc(d){raw('CSC 2A5B',d);const f=d.getUint8(0);let i=1;if(f&1)i+=6;
   if(f&2){const c=cscCad(d.getUint16(i,true),d.getUint16(i+2,true));if(c!=null)put('cad',c,3)}tick()}
-function onHr(d){raw('HR 2A37',d);const h=parseHr(d);if(h)put('hr',h,1);tick()}
+function onHr(d,prio=1){raw(prio>1?'HR 2A37 (велосипед)':'HR 2A37',d);const h=parseHr(d);if(h)put('hr',h,prio);tick()}
 const guard=fn=>e=>{try{fn(e.target.value)}catch(x){log('Не разобран пакет: '+x.message)}};
 
 /* ---------- Bluetooth ---------- */
@@ -153,7 +153,8 @@ async function open(L){
       if(L.kind==='hr'&&s!==UU.hr)continue;
       try{const ch=await(await g.getPrimaryService(s)).getCharacteristic(u16(c));
         L.h=L.h||{};if(L.h[c])L.h[c][0].removeEventListener('characteristicvaluechanged',L.h[c][1]);
-        const h=guard(fn);L.h[c]=[ch,h];ch.addEventListener('characteristicvaluechanged',h);
+        const h=guard(fn===onHr&&L.kind==='bike'?d=>onHr(d,2):fn); // свой датчик важнее пульса через велосипед
+        L.h[c]=[ch,h];ch.addEventListener('characteristicvaluechanged',h);
         await ch.startNotifications();got.push(t)}
       catch(e){log(`${nm}: ${t} недоступен (${e.name})`)}}
     if(!L.on){L.dev.gatt.disconnect();return}
