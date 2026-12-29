@@ -740,6 +740,36 @@ static void atomLedShowsEveryState() {
   proxyServer->connectedCount=before; loop();
 }
 
+// ATOM build: Set Cumulative Value moves the wheel counter in both services, answers only the sender.
+static void wheelControlPointSetsCounter() {
+  subscribeBothClients();
+  NimBLEConnInfo info(GARMIN);
+  auto write=[&](NimBLECharacteristic* c,const Bytes& b) {
+    c->indications.clear(); c->setValue(b.data(),b.size());
+    c->callbacks->onWrite(c,info);
+  };
+  auto answered=[&](NimBLECharacteristic* c,const Bytes& b) {
+    return c->indications.size()==1 && c->indications[0].handle==GARMIN && c->indications[0].bytes==b;
+  };
+  auto* cps=virtualCpsControlPointChr; auto* csc=virtualCscControlPointChr;
+  CHECK(cps && csc);
+  const uint32_t raw=virtualSpeedModel.getCumulativeRevs();
+  write(cps,{0x01,0x10,0x27,0,0}); CHECK(answered(cps,{0x20,0x01,0x01})); // 10000
+  clearDeliveries(); notifyBoth(100);
+  const uint32_t moved=10000+(virtualSpeedModel.getCumulativeRevs()-raw);
+  CHECK(readU32(virtualCpsMeasurementChr->notifications.back().bytes.data(),4)==moved);
+  CHECK(readU32(virtualCscMeasurementChr->notifications.back().bytes.data(),1)==moved);
+  write(csc,{0x01,0,0,0,0}); CHECK(answered(csc,{0x10,0x01,0x01}));
+  CHECK(wheelControlPoint.apply(raw)==0);
+  write(cps,{0x01,0}); CHECK(answered(cps,{0x20,0x01,0x03})); // truncated
+  write(cps,{0x0C}); CHECK(answered(cps,{0x20,0x0C,0x02}));   // not supported
+  CHECK(wheelControlPoint.apply(raw)==0);
+  write(cps,{}); CHECK(cps->indications.empty());
+  write(cps,{0x01,uint8_t(raw),uint8_t(raw>>8),uint8_t(raw>>16),uint8_t(raw>>24)});
+  CHECK(wheelControlPoint.apply(raw)==raw); // back to no offset for the next tests
+  clearDeliveries();
+}
+
 static void bootButtonForgetsTrainerAndPicksAgain() {
   const auto disconnects=realClient->disconnectCalls;
   bootButtonLevel=LOW;
@@ -893,6 +923,7 @@ int main() {
     T(retriesScanWhenScanStartFails),
     T(rememberedTrainerIgnoresCloserOnes),
     T(atomLedShowsEveryState),
+    T(wheelControlPointSetsCounter),
     T(bootButtonForgetsTrainerAndPicksAgain),
     T(serialSetSavesValidatesAndApplies),
     T(settingsSurviveRebootAndResetErasesThem),

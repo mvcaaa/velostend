@@ -45,6 +45,7 @@
 #include "VirtualSpeedModel.h"
 #include "StatusLed.h"
 #include "AtomLed.h"
+#include "WheelControlPoint.h"
 #include "Settings.h"
 #include "LongPress.h"
 #include <esp_mac.h>
@@ -137,6 +138,9 @@ static NimBLEServer *proxyServer = nullptr;
 // Cycling Power (0x1818)
 static NimBLECharacteristic *virtualCpsMeasurementChr = nullptr;
 static NimBLECharacteristic *virtualCpsFeatureChr = nullptr;
+static NimBLECharacteristic *virtualCpsControlPointChr = nullptr;
+static NimBLECharacteristic *virtualCscControlPointChr = nullptr;
+static WheelControlPoint wheelControlPoint;
 static NimBLECharacteristic *virtualCpsSensorLocationChr = nullptr;
 
 // Cycling Speed and Cadence (0x1816) for native Garmin speed & distance
@@ -378,7 +382,7 @@ static void notifyGarminCyclingPower(int16_t watts, bool hasCadence)
   if (cfgVirtualSpeed)
   {
     flags |= CPS_MEASUREMENT_FLAG_WHEEL_REV_DATA;
-    writeU32(cp, len, virtualSpeedModel.getCumulativeRevs());
+    writeU32(cp, len, wheelControlPoint.apply(virtualSpeedModel.getCumulativeRevs()));
     writeU16(cp, len + 4, virtualSpeedModel.getLastWheelEventTime2048());
     len += 6;
   }
@@ -399,7 +403,7 @@ static void notifyGarminCyclingSpeed(bool hasCadence)
 
   uint8_t csc[11];
   csc[0] = CSC_MEASUREMENT_WHEEL_REV_PRESENT;
-  writeU32(csc, 1, virtualSpeedModel.getCumulativeRevs());
+  writeU32(csc, 1, wheelControlPoint.apply(virtualSpeedModel.getCumulativeRevs()));
   writeU16(csc, 5, virtualSpeedModel.getLastWheelEventTime1024());
   if (hasCadence)
   {
@@ -1107,6 +1111,28 @@ class GenericCharacteristicCallbacks : public NimBLECharacteristicCallbacks
 
 static GenericCharacteristicCallbacks genericCallbacks;
 
+// Cycling Power / Speed and Cadence control points: the answer goes only to the sender.
+class WheelControlPointCallbacks : public NimBLECharacteristicCallbacks
+{
+  void onWrite(NimBLECharacteristic *chr, NimBLEConnInfo &connInfo) override
+  {
+    const std::string value = chr->getValue();
+    portENTER_CRITICAL(&telemetryMux);
+    const uint32_t rawRevs = virtualSpeedModel.getCumulativeRevs();
+    portEXIT_CRITICAL(&telemetryMux);
+
+    uint8_t resp[3];
+    const uint8_t code = chr == virtualCscControlPointChr ? WheelControlPoint::CSC_RESPONSE : WheelControlPoint::CPS_RESPONSE;
+    if (!wheelControlPoint.handle(reinterpret_cast<const uint8_t *>(value.data()), value.size(), rawRevs, code, resp)) return;
+
+    const bool ok = chr->indicate(resp, sizeof(resp), connInfo.getConnHandle());
+    Serial.printf("[WHEEL CP] connHandle=%d opcode=0x%02X result=%u ok=%d\n",
+      connInfo.getConnHandle(), resp[1], resp[2], ok ? 1 : 0);
+  }
+};
+
+static WheelControlPointCallbacks wheelControlPointCallbacks;
+
 // =====================================================
 // SERVER CALLBACKS
 // =====================================================
@@ -1567,6 +1593,15 @@ static void setupCyclingPowerService()
 
   virtualCpsMeasurementChr->setCallbacks(&genericCallbacks);
 
+  if (cfgVirtualSpeed)
+  {
+    virtualCpsControlPointChr = cps->createCharacteristic(
+      UUID_CYCLING_POWER_CONTROL_POINT,
+      NIMBLE_PROPERTY::WRITE | NIMBLE_PROPERTY::INDICATE
+    );
+    virtualCpsControlPointChr->setCallbacks(&wheelControlPointCallbacks);
+  }
+
   // Cycling Power Feature 0x2A65:
   // Bits 2 and 3 = wheel and crank revolution data supported.
   // Bits 20-21 = 0b01 (Not for use in a distributed system)
@@ -1608,6 +1643,12 @@ static void setupCyclingSpeedAndCadenceService()
   );
 
   virtualCscMeasurementChr->setCallbacks(&genericCallbacks);
+
+  virtualCscControlPointChr = csc->createCharacteristic(
+    UUID_SC_CONTROL_POINT,
+    NIMBLE_PROPERTY::WRITE | NIMBLE_PROPERTY::INDICATE
+  );
+  virtualCscControlPointChr->setCallbacks(&wheelControlPointCallbacks);
 
   // CSC Feature 0x2A5C: Wheel and Crank Revolution Data Supported.
   uint8_t cscFeature[2];
@@ -2297,7 +2338,7 @@ void setup()
   );
 
   Serial.println();
-  Serial.println("TrainerBridge boot (0.2.0, ATOM Lite build)");
+  Serial.println("TrainerBridge boot (0.2.0-atom2, ATOM Lite build)");
 
   Serial.print("Status LED self-check: ");
   Serial.println(StatusLed::selfCheck() ? "OK" : "FAILED");

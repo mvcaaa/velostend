@@ -1,6 +1,6 @@
 {
   "name": "TrainerBridge ATOM Lite",
-  "version": "0.2.0-atom1",
+  "version": "0.2.0-atom2",
   "new_install_prompt_erase": true,
   "builds": [
     {
@@ -9,7 +9,7 @@
         { "path": "bootloader.bin", "offset": 4096 },
         { "path": "partitions.bin", "offset": 32768 },
         { "path": "boot_app0.bin", "offset": 57344 },
-        { "path": "app.bin", "offset": 65536 }
+        { "path": "app-atom2.bin", "offset": 65536 }
       ]
     }
   ]
